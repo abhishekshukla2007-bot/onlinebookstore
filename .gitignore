@@ -1,0 +1,63 @@
+### Repository Build Output ###
+**/build/
+**/target/
+**/out/
+
+### Gradle ###
+.gradle/
+backend/.gradle/
+
+### IDEs and Editors ###
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+bin/
+
+### Environment Variables and Secrets ###
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+secrets/
+
+### Local Configuration ###
+application-local-secret.yml
+application-local-secret.yaml
+application-local-secret.properties
+
+### Logs & Temporary Files ###
+*.log
+logs/
+*.tmp
+*.swp
+*.bak
+
+### Local Database Files ###
+*.mv.db
+*.trace.db
+*.h2.db
+
+### Operating System Files ###
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+### React Frontend ###
+node_modules/
+dist/
+coverage/
+.next/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

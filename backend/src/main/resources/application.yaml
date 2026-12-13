@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: onlinebookstore
+
+  jpa:
+    open-in-view: false #Avoid unintended lazy loading outside service transactions
+    hibernate:
+      ddl-auto: validate #Hibernate validates the schema rather than modifying it
+
+  flyway:                #Database schema managed through migrations
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+  error:
+    include-message: never
+    include-stacktrace: never   #Prevent internal implementation disclosure
+    include-binding-errors: never  #Prevent accidental exposure of internal error messages
+    include-exception: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health         #Minimize exposed management endpoints
+
+  endpoint:
+    health:
+      show-details: never       #Avoid disclosing internal health information
