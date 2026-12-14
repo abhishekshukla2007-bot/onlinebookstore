@@ -1,6 +1,7 @@
 package com.bookstore.catalogue.service;
 
 import com.bookstore.catalogue.dto.BookResponse;
+import com.bookstore.catalogue.exception.BookNotFoundException;
 import com.bookstore.catalogue.mapper.BookMapper;
 import com.bookstore.catalogue.repository.BookRepository;
 
@@ -37,5 +38,17 @@ public class BookService {
                 .stream()
                 .map(BookMapper::toResponse)
                 .toList();
+    }
+
+    /**
+     * Retrieves a book by its unique identifier.
+     *
+     * @param bookId the unique identifier of the book
+     * @return the corresponding BookResponse DTO
+     */
+    public BookResponse getBookById(Long bookId) {
+        return bookRepository.findById(bookId)
+                .map(BookMapper::toResponse)
+                .orElseThrow(() -> new BookNotFoundException(bookId));
     }
 }
