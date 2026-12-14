@@ -1,0 +1,41 @@
+package com.bookstore.catalogue.service;
+
+import com.bookstore.catalogue.dto.BookResponse;
+import com.bookstore.catalogue.mapper.BookMapper;
+import com.bookstore.catalogue.repository.BookRepository;
+
+import java.util.List;
+
+/*
+ * Service class for managing books in the catalogue.
+ */
+public class BookService {
+
+    /**
+     * Constructs a new BookService instance with the specified BookRepository.
+     *
+     * @param bookRepository the repository for managing books
+     */
+    private final BookRepository bookRepository;
+
+    /**
+     * Constructs a new BookService instance with the specified BookRepository.
+     *
+     * @param bookRepository the repository for managing books
+     */
+    public BookService(BookRepository bookRepository) {
+        this.bookRepository = bookRepository;
+    }
+
+    /**
+     * Retrieves all books from the repository.
+     *
+     * @return a list of all books
+     */
+    public List<BookResponse> getAllBooks() {
+        return bookRepository.findAll()
+                .stream()
+                .map(BookMapper::toResponse)
+                .toList();
+    }
+}
