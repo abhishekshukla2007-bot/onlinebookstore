@@ -4,6 +4,10 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password: ""
+  flyway:
+    locations:
+      - classpath:db/migration
+      - classpath:db/seed
 
 logging:
   level:
