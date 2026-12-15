@@ -15,8 +15,9 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
-/*
-Loads only the JPA-related Spring components
+/**
+ * Integration tests for book persistence using the JPA test slice and test profile.
+ * Verifies repository lookups, database constraints, and creation audit timestamps.
  */
 @DataJpaTest
 @ActiveProfiles("test")
@@ -28,6 +29,9 @@ class BookRepositoryTest {
     @Autowired
     private EntityManager entityManager;
 
+    /**
+     * Verifies that a saved book can be reloaded with its persisted fields intact.
+     */
     @Test
     void shouldSaveAndRetrieveBook() {
 
@@ -61,6 +65,9 @@ class BookRepositoryTest {
                 .isEqualByComparingTo(new BigDecimal("499.00"));
     }
 
+    /**
+     * Verifies that the database rejects books with duplicate ISBNs.
+     */
     @Test
     void shouldRejectDuplicateIsbn() {
 
@@ -87,6 +94,9 @@ class BookRepositoryTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    /**
+     * Verifies that the database rejects a negative book price.
+     */
     @Test
     void shouldRejectNegativePrice() {
 
@@ -103,6 +113,9 @@ class BookRepositoryTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    /**
+     * Verifies that the database rejects a book without a title.
+     */
     @Test
     void shouldRejectNullTitle() {
 
@@ -119,6 +132,9 @@ class BookRepositoryTest {
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
+    /**
+     * Verifies that looking up a nonexistent book returns an empty result.
+     */
     @Test
     void shouldReturnEmptyWhenBookDoesNotExist() {
 
@@ -126,6 +142,9 @@ class BookRepositoryTest {
                 .isEmpty();
     }
 
+    /**
+     * Verifies that both audit timestamps are populated equally on creation.
+     */
     @Test
     void shouldPopulateAuditTimestampsOnCreation() {
 

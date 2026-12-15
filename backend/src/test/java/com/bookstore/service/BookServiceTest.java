@@ -6,11 +6,13 @@ import com.bookstore.catalogue.repository.BookRepository;
 import com.bookstore.catalogue.exception.BookNotFoundException;
 
 import com.bookstore.catalogue.service.BookService;
+import com.bookstore.common.dto.PageResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.*;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -124,6 +126,83 @@ class BookServiceTest {
 
         verify(bookRepository).findById(bookId);
     }
+
+
+    @Test
+    void shouldReturnPaginatedBooks() {
+
+        // Given
+        Pageable pageable = PageRequest.of(
+                0, 2, Sort.by("title").ascending());
+
+        Book book1 = new Book(
+                1L,
+                "9780132350884",
+                "Clean Code",
+                "Robert C. Martin",
+                new BigDecimal("599.00")
+        );
+
+        Book book2 = new Book(
+                2L,
+                "9780134685991",
+                "Effective Java",
+                "Joshua Bloch",
+                new BigDecimal("799.00")
+        );
+
+        Page<Book> bookPage = new PageImpl<>(
+                List.of(book1, book2),
+                pageable,
+                5
+        );
+
+        when(bookRepository.findAll(pageable))
+                .thenReturn(bookPage);
+
+        // When
+        PageResponse<BookResponse> response =
+                bookService.getAllBooks(pageable);
+
+        // Then
+        assertThat(response.content()).hasSize(2);
+        assertThat(response.page()).isZero();
+        assertThat(response.size()).isEqualTo(2);
+        assertThat(response.totalElements()).isEqualTo(5L);
+        assertThat(response.totalPages()).isEqualTo(3);
+
+        assertThat(response.content())
+                .extracting(BookResponse::title)
+                .containsExactly("Clean Code", "Effective Java");
+
+        verify(bookRepository).findAll(pageable);
+    }
+
+
+    @Test
+    void shouldReturnEmptyPageWhenNoBooksAvailable() {
+
+        // Given
+        Pageable pageable = PageRequest.of(0, 10);
+
+        when(bookRepository.findAll(pageable))
+                .thenReturn(Page.empty(pageable));
+
+        // When
+        PageResponse<BookResponse> response =
+                bookService.getAllBooks(pageable);
+
+        // Then
+        assertThat(response.content()).isEmpty();
+        assertThat(response.page()).isZero();
+        assertThat(response.size()).isEqualTo(10);
+        assertThat(response.totalElements()).isZero();
+        assertThat(response.totalPages()).isZero();
+
+        verify(bookRepository).findAll(pageable);
+    }
+
+
 
 
 }
