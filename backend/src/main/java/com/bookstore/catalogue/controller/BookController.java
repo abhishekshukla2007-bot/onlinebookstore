@@ -1,17 +1,28 @@
+
 package com.bookstore.catalogue.controller;
 
 import com.bookstore.catalogue.dto.BookResponse;
-import com.bookstore.catalogue.repository.BookRepository;
 import com.bookstore.catalogue.service.BookService;
 import com.bookstore.common.dto.PageResponse;
+import com.bookstore.common.exception.InvalidRequestException;
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Positive;
+
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Set;
+
 @RestController
 @RequestMapping("/api/v1/books")
 public class BookController {
+
+    private static final Set<String> ALLOWED_SORT_FIELDS =
+            Set.of("id", "title", "author", "price", "isbn");
 
     private final BookService bookService;
 
@@ -21,24 +32,60 @@ public class BookController {
 
     @GetMapping
     public PageResponse<BookResponse> getAllBooks(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "id,asc") String sort
-    ) {
-        String[] sortParams = sort.split(",");
-        Sort sorting = Sort.by(
-                Sort.Direction.fromString(sortParams[1]),
-                sortParams[0]
-        );
-        Pageable pageable = PageRequest.of(page, size, sorting);
+            @RequestParam(defaultValue = "0")
+            @Min(0) int page,
+
+            @RequestParam(defaultValue = "10")
+            @Min(1) @Max(100) int size,
+
+            @RequestParam(defaultValue = "id,asc")
+            String sort) {
+
+        Pageable pageable = PageRequest.of(
+                page, size, parseSort(sort));
 
         return bookService.getAllBooks(pageable);
     }
 
     @GetMapping("/{id}")
-    public BookResponse getBookById(@PathVariable Long id) {
+    public BookResponse getBookById(
+            @PathVariable @Positive Long id) {
 
         return bookService.getBookById(id);
     }
 
+    private Sort parseSort(String sort) {
+
+        String[] parts = sort.split(",", -1);
+
+        if (parts.length != 2) {
+            throw new InvalidRequestException(
+                    "Sort must follow field,direction format");
+        }
+
+        String field = parts[0].trim();
+        String direction = parts[1].trim();
+
+        if (!ALLOWED_SORT_FIELDS.contains(field)) {
+            throw new InvalidRequestException(
+                    "Unsupported sorting field");
+        }
+
+        if (!direction.equalsIgnoreCase("asc")
+                && !direction.equalsIgnoreCase("desc")) {
+
+            throw new InvalidRequestException(
+                    "Sort direction must be asc or desc");
+        }
+
+        Sort sorting = Sort.by(
+                Sort.Direction.fromString(direction), field);
+
+        // Ensure deterministic ordering across pages
+        if (!field.equals("id")) {
+            sorting = sorting.and(Sort.by("id").ascending());
+        }
+
+        return sorting;
+    }
 }
