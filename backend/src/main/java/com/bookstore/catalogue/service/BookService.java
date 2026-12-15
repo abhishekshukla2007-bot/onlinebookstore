@@ -5,11 +5,16 @@ import com.bookstore.catalogue.exception.BookNotFoundException;
 import com.bookstore.catalogue.mapper.BookMapper;
 import com.bookstore.catalogue.repository.BookRepository;
 
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 /*
  * Service class for managing books in the catalogue.
  */
+@Service
+@Transactional(readOnly = true)
 public class BookService {
 
     /**

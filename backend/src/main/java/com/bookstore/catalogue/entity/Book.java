@@ -1,12 +1,21 @@
 package com.bookstore.catalogue.entity;
 
+import jakarta.persistence.*;
+
 import java.math.BigDecimal;
+import java.time.Instant;
 
 /*
  * Represents a book in the catalogue.
  */
+@Entity
+@Table(name = "books")
 public class Book {
 
+    /** Constructs a new Book instance */
+    protected Book() {
+        // Required by JPA
+    }
     /**
      * Constructs a new Book instance with the specified details.
      *
@@ -24,11 +33,41 @@ public class Book {
         this.price = price;
     }
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false, unique = true, length = 13)
     private String isbn;
+    @Column(nullable = false, unique = true, length = 13)
     private String title;
+    @Column(nullable = false, length = 255)
     private String author;
+    @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    /**
+     * Initializes the {@code createdAt} and {@code updatedAt} timestamps to the current UTC instant
+     * before the entity is persisted for the first time.
+     */
+    @PrePersist
+    protected void onCreate() {
+        Instant now = Instant.now();
+        createdAt = now;
+        updatedAt = now;
+    }
+
+    /**
+     * Refreshes the {@code updatedAt} timestamp to the current UTC instant
+     * before an existing entity is updated.
+     */
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = Instant.now();
+    }
 
     public Long getId() {
         return id;
