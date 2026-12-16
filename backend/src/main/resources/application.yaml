@@ -28,3 +28,8 @@ management:
   endpoint:
     health:
       show-details: never       #Avoid disclosing internal health information
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: onlinebookstore
+    expiration-seconds: 3600

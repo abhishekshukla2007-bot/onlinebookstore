@@ -8,3 +8,6 @@ spring:
 logging:
   level:
     root: WARN
+app:
+  jwt:
+    secret: test-environment-only-key-1234567890

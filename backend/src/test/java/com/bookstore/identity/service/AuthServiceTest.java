@@ -1,0 +1,163 @@
+package com.bookstore.identity.service;
+
+import com.bookstore.identity.dto.*;
+import com.bookstore.identity.entity.User;
+import com.bookstore.identity.exception.*;
+import com.bookstore.identity.repository.UserRepository;
+import com.bookstore.security.JwtService;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+/**
+ * Unit tests for registration and login business rules in {@link AuthService}.
+ */
+@ExtendWith(MockitoExtension.class)
+class AuthServiceTest {
+
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private JwtService jwtService;
+
+    @InjectMocks
+    private AuthService authService;
+
+    /** Verifies registration normalizes the email and stores an encoded password. */
+    @Test
+    void shouldRegisterUserWithEncodedPassword() {
+
+        RegisterRequest request = new RegisterRequest(
+                "Test User",
+                "USER@example.com",
+                "Password123"
+        );
+
+        when(userRepository.existsByEmail("user@example.com"))
+                .thenReturn(false);
+
+        when(passwordEncoder.encode("Password123"))
+                .thenReturn("encoded-password");
+
+        when(userRepository.saveAndFlush(any(User.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        RegisterResponse response = authService.register(request);
+
+        assertThat(response.name()).isEqualTo("Test User");
+        assertThat(response.email()).isEqualTo("user@example.com");
+
+        verify(userRepository).saveAndFlush(argThat(user ->
+                user.getPasswordHash().equals("encoded-password")
+                        && user.getEmail().equals("user@example.com")
+        ));
+    }
+
+    /** Verifies registration rejects an email that is already in use. */
+    @Test
+    void shouldRejectDuplicateEmail() {
+
+        RegisterRequest request = new RegisterRequest(
+                "Test User",
+                "user@example.com",
+                "Password123"
+        );
+
+        when(userRepository.existsByEmail("user@example.com"))
+                .thenReturn(true);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(DuplicateEmailException.class);
+
+        verify(userRepository, never())
+                .saveAndFlush(any(User.class));
+    }
+
+    /** Verifies valid credentials produce a bearer token response. */
+    @Test
+    void shouldLoginWithValidCredentials() {
+
+        User user = new User(
+                "Test User",
+                "user@example.com",
+                "encoded-password"
+        );
+
+        when(userRepository.findByEmail("user@example.com"))
+                .thenReturn(Optional.of(user));
+
+        when(passwordEncoder.matches(
+                "Password123", "encoded-password"))
+                .thenReturn(true);
+
+        when(jwtService.generateToken(user))
+                .thenReturn("sample-jwt-token");
+
+        when(jwtService.getExpirationSeconds())
+                .thenReturn(3600L);
+
+        LoginResponse response = authService.login(
+                new LoginRequest(
+                        "user@example.com", "Password123"));
+
+        assertThat(response.accessToken())
+                .isEqualTo("sample-jwt-token");
+
+        assertThat(response.tokenType()).isEqualTo("Bearer");
+        assertThat(response.expiresIn()).isEqualTo(3600L);
+    }
+
+    /** Verifies an incorrect password fails without issuing a token. */
+    @Test
+    void shouldRejectIncorrectPassword() {
+
+        User user = new User(
+                "Test User",
+                "user@example.com",
+                "encoded-password"
+        );
+
+        when(userRepository.findByEmail("user@example.com"))
+                .thenReturn(Optional.of(user));
+
+        when(passwordEncoder.matches(
+                "WrongPassword", "encoded-password"))
+                .thenReturn(false);
+
+        assertThatThrownBy(() -> authService.login(
+                new LoginRequest(
+                        "user@example.com", "WrongPassword")))
+                .isInstanceOf(InvalidCredentialsException.class);
+
+        verifyNoInteractions(jwtService);
+    }
+
+    /** Verifies an unknown email fails without issuing a token. */
+    @Test
+    void shouldRejectUnknownEmail() {
+
+        when(userRepository.findByEmail("unknown@example.com"))
+                .thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> authService.login(
+                new LoginRequest(
+                        "unknown@example.com", "Password123")))
+                .isInstanceOf(InvalidCredentialsException.class);
+
+        verifyNoInteractions(jwtService);
+    }
+}
