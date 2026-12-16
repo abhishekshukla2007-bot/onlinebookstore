@@ -1,5 +1,6 @@
 package com.bookstore.catalogue.entity;
 
+import com.bookstore.catalogue.exception.InsufficientStockException;
 import jakarta.persistence.*;
 
 import java.math.BigDecimal;
@@ -33,6 +34,31 @@ public class Book {
         this.price = price;
     }
 
+    /**
+     * Constructs a new Book instance with the specified details and available stock.
+     *
+     * @param id             the unique identifier of the book
+     * @param isbn           the International Standard Book Number of the book
+     * @param title          the title of the book
+     * @param author         the author of the book
+     * @param price          the price of the book
+     * @param availableStock the available stock of the book
+     * @throws IllegalArgumentException if {@code availableStock} is negative
+     */
+    public Book(Long id, String isbn, String title,
+                String author, BigDecimal price,
+                int availableStock) {
+
+        this(id, isbn, title, author, price);
+
+        if (availableStock < 0) {
+            throw new IllegalArgumentException(
+                    "Available stock cannot be negative");
+        }
+
+        this.availableStock = availableStock;
+    }
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -48,6 +74,8 @@ public class Book {
     private Instant createdAt;
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
+    @Column(name = "available_stock", nullable = false)
+    private int availableStock;
 
     /**
      * Initializes the {@code createdAt} and {@code updatedAt} timestamps to the current UTC instant
@@ -103,5 +131,27 @@ public class Book {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public int getAvailableStock() {
+        return availableStock;
+    }
+
+    public boolean hasSufficientStock(int quantity) {
+        return quantity > 0 && availableStock >= quantity;
+    }
+
+    public void deductStock(int quantity) {
+
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity must be positive");
+        }
+
+        if (!hasSufficientStock(quantity)) {
+            throw new InsufficientStockException(id);
+        }
+
+        availableStock -= quantity;
     }
 }

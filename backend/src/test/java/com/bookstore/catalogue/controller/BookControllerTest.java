@@ -45,7 +45,8 @@ class BookControllerTest {
                 "9780132350884",
                 "Clean Code",
                 "Robert C. Martin",
-                new BigDecimal("599.00")
+                new BigDecimal("599.00"),
+                10
         );
 
         PageResponse<BookResponse> response =
@@ -110,7 +111,8 @@ class BookControllerTest {
                 "9780132350884",
                 "Clean Code",
                 "Robert C. Martin",
-                new BigDecimal("599.00")
+                new BigDecimal("599.00"),
+                10
         );
 
         when(bookService.getBookById(1L))

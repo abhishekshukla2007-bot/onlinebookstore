@@ -1,7 +1,7 @@
 package com.bookstore.common.exception;
 
 import com.bookstore.catalogue.exception.BookNotFoundException;
-
+import com.bookstore.catalogue.exception.InsufficientStockException;
 import com.bookstore.identity.exception.DuplicateEmailException;
 import com.bookstore.identity.exception.InvalidCredentialsException;
 import org.springframework.http.HttpStatus;
@@ -162,6 +162,26 @@ public class GlobalExceptionHandler {
                 .toList();
 
         problem.setProperty("errors", errors);
+
+        return problem;
+    }
+
+    /**
+     * Creates a conflict response for an attempt to purchase more books than
+     * are available in stock.
+     *
+     * @param exception the exception describing the insufficient stock
+     * @return a problem response with HTTP 409 status
+     */
+    @ExceptionHandler(InsufficientStockException.class)
+    public ProblemDetail handleInsufficientStock(
+            InsufficientStockException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage());
+
+        problem.setTitle("Insufficient Stock");
 
         return problem;
     }
