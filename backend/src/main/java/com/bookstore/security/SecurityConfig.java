@@ -12,11 +12,23 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.config.Customizer;
 
+/**
+ * Configures stateless bearer-token security and public API routes.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
+    /**
+     * Builds the security chain for public catalogue/authentication routes and
+     * protected customer endpoints.
+     *
+     * @param http Spring Security HTTP configuration
+     * @return configured stateless security filter chain
+     * @throws Exception if the security chain cannot be configured
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
@@ -33,8 +45,8 @@ public class SecurityConfig {
                 .exceptionHandling(exception -> exception
                         .authenticationEntryPoint(
                                 new HttpStatusEntryPoint(
-                                        HttpStatus.UNAUTHORIZED)))
-
+                                        HttpStatus.UNAUTHORIZED))).oauth2ResourceServer(oauth2 ->
+                        oauth2.jwt(Customizer.withDefaults()))
                 .authorizeHttpRequests(auth -> auth
 
                         .requestMatchers(
@@ -61,9 +73,13 @@ public class SecurityConfig {
         return http.build();
     }
 
+    /**
+     * Provides BCrypt password hashing for account credentials.
+     *
+     * @return the password encoder used during registration and login
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 }
-
