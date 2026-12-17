@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.config.Customizer;
+import org.springframework.beans.factory.annotation.Value;
 
 /**
  * Configures stateless bearer-token security and public API routes.
@@ -37,7 +38,9 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+            HttpSecurity http,
+            @Value("${springdoc.api-docs.enabled:false}")
+            boolean apiDocsEnabled) throws Exception {
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -54,28 +57,39 @@ public class SecurityConfig {
                                 new HttpStatusEntryPoint(
                                         HttpStatus.UNAUTHORIZED))).oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(Customizer.withDefaults()))
-                .authorizeHttpRequests(auth -> auth
+                .authorizeHttpRequests(auth -> {
 
-                        .requestMatchers(
+                    if (apiDocsEnabled) {
+                        auth.requestMatchers(
                                 HttpMethod.GET,
-                                "/api/v1/books",
-                                "/api/v1/books/*",
-                                "/actuator/health"
-                        ).permitAll()
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml"
+                        ).permitAll();
+                    }
 
-                        .requestMatchers(
-                                HttpMethod.POST,
-                                "/api/v1/auth/register",
-                                "/api/v1/auth/login"
-                        ).permitAll()
+                    auth.requestMatchers(
+                                    HttpMethod.GET,
+                                    "/api/v1/books",
+                                    "/api/v1/books/*",
+                                    "/actuator/health")
+                            .permitAll()
 
-                        .requestMatchers(
-                                "/api/v1/cart/**",
-                                "/api/v1/orders/**"
-                        ).authenticated()
+                            .requestMatchers(
+                                    HttpMethod.POST,
+                                    "/api/v1/auth/register",
+                                    "/api/v1/auth/login")
+                            .permitAll()
 
-                        .anyRequest().denyAll()
-                );
+                            .requestMatchers(
+                                    "/api/v1/cart/**",
+                                    "/api/v1/orders/**")
+                            .authenticated()
+
+                            .anyRequest().denyAll();
+                });
 
         return http.build();
     }
