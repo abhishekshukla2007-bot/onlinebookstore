@@ -26,7 +26,8 @@ public final class BookMapper {
                 book.getIsbn(),
                 book.getTitle(),
                 book.getAuthor(),
-                book.getPrice()
+                book.getPrice(),
+                book.getAvailableStock()
         );
     }
 }

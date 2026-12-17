@@ -15,13 +15,15 @@ public class BookResponse {
      * @param title  the title of the book
      * @param author the author of the book
      * @param price  the price of the book
+     * @param availableStock the available stock of the book
      */
-    public BookResponse(Long id, String isbn, String title, String author, BigDecimal price) {
+    public BookResponse(Long id, String isbn, String title, String author, BigDecimal price , int availableStock) {
         this.id = id;
         this.isbn = isbn;
         this.title = title;
         this.author = author;
         this.price = price;
+        this.availableStock = availableStock;
     }
 
     private Long id;
@@ -29,6 +31,7 @@ public class BookResponse {
     private String title;
     private String author;
     private BigDecimal price;
+    private int availableStock;
 
     public Long id() {
         return id;
@@ -68,5 +71,13 @@ public class BookResponse {
 
     public BigDecimal getPrice() {
         return price;
+    }
+
+    public int getAvailableStock() {
+        return availableStock;
+    }
+
+    public void setAvailableStock(int availableStock) {
+        this.availableStock = availableStock;
     }
 }
