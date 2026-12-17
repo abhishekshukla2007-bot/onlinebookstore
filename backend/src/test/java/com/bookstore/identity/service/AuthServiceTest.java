@@ -1,21 +1,27 @@
 package com.bookstore.identity.service;
 
-import com.bookstore.identity.dto.*;
+import com.bookstore.common.exception.InvalidRequestException;
+import com.bookstore.identity.dto.LoginRequest;
+import com.bookstore.identity.dto.LoginResponse;
+import com.bookstore.identity.dto.RegisterRequest;
+import com.bookstore.identity.dto.RegisterResponse;
 import com.bookstore.identity.entity.User;
-import com.bookstore.identity.exception.*;
+import com.bookstore.identity.exception.DuplicateEmailException;
+import com.bookstore.identity.exception.InvalidCredentialsException;
 import com.bookstore.identity.repository.UserRepository;
 import com.bookstore.security.JwtService;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -159,5 +165,61 @@ class AuthServiceTest {
                 .isInstanceOf(InvalidCredentialsException.class);
 
         verifyNoInteractions(jwtService);
+    }
+
+    @Test
+    void shouldRejectRegistrationPasswordExceeding72Bytes() {
+
+        String password = "é".repeat(37);
+
+        RegisterRequest request = new RegisterRequest(
+                "Test User",
+                "user@example.com",
+                password);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessage("Password must not exceed 72 UTF-8 bytes");
+
+        verifyNoInteractions(
+                userRepository, passwordEncoder, jwtService);
+    }
+
+    @Test
+    void shouldRejectLoginPasswordExceeding72Bytes() {
+
+        LoginRequest request = new LoginRequest(
+                "user@example.com",
+                "é".repeat(37));
+
+        assertThatThrownBy(() -> authService.login(request))
+                .isInstanceOf(InvalidCredentialsException.class);
+
+        verifyNoInteractions(
+                userRepository, passwordEncoder, jwtService);
+    }
+
+    @Test
+    void shouldHandleDuplicateEmailAtDatabaseLevel() {
+
+        RegisterRequest request = new RegisterRequest(
+                "Test User",
+                "user@example.com",
+                "Password123");
+
+        when(userRepository.existsByEmail(request.email()))
+                .thenReturn(false);
+
+        when(passwordEncoder.encode(request.password()))
+                .thenReturn("encoded-password");
+
+        when(userRepository.saveAndFlush(any(User.class)))
+                .thenThrow(new DataIntegrityViolationException(
+                        "Duplicate email"));
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(DuplicateEmailException.class);
+
+        verify(userRepository).saveAndFlush(any(User.class));
     }
 }

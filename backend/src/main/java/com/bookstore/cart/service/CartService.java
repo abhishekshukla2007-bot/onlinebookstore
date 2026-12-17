@@ -74,7 +74,8 @@ public class CartService {
     @Transactional
     public CartResponse addItem(
             Long userId, AddCartItemRequest request) {
-
+        // Lock the user row to serialize cart mutations and prevent
+        // concurrent creation of multiple carts for the same user.
         User user = lockUser(userId);
 
         Book book = bookRepository.findById(request.bookId())

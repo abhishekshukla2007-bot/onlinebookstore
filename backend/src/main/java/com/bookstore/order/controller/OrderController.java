@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 
+import static com.bookstore.common.constant.PaginationConstants.*;
+
 /**
  * HTTP endpoints for checking out a cart and viewing a customer's orders.
  * Every operation scopes order data to the authenticated user.
@@ -89,11 +91,12 @@ public class OrderController {
     public PageResponse<OrderResponse> getOrders(
             @AuthenticationPrincipal Jwt jwt,
 
-            @RequestParam(defaultValue = "0")
-            @Min(0) int page,
+            @RequestParam(defaultValue = DEFAULT_PAGE_NUMBER)
+            @Min(MIN_PAGE_NUMBER) int page,
 
-            @RequestParam(defaultValue = "10")
-            @Min(1) @Max(100) int size) {
+            @RequestParam(defaultValue = DEFAULT_PAGE_SIZE)
+            @Min(MIN_PAGE_SIZE)
+            @Max(MAX_PAGE_SIZE) int size) {
 
         Sort sort = Sort.by(
                 Sort.Order.desc("createdAt"),
