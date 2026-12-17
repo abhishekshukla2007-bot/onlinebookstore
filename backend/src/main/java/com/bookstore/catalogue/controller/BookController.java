@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
 
+import static com.bookstore.common.constant.PaginationConstants.*;
+
 /**
  * Provides public, paginated access to the bookstore catalogue.
  */
@@ -50,14 +52,15 @@ public class BookController {
      */
     @GetMapping
     public PageResponse<BookResponse> getAllBooks(
-            @RequestParam(defaultValue = "0")
-            @Min(0) int page,
 
-            @RequestParam(defaultValue = "10")
-            @Min(1) @Max(100) int size,
+            @RequestParam(defaultValue = DEFAULT_PAGE_NUMBER)
+            @Min(MIN_PAGE_NUMBER) int page,
 
-            @RequestParam(defaultValue = "id,asc")
-            String sort) {
+            @RequestParam(defaultValue = DEFAULT_PAGE_SIZE)
+            @Min(MIN_PAGE_SIZE)
+            @Max(MAX_PAGE_SIZE) int size,
+
+            @RequestParam(defaultValue = "id,asc") String sort) {
 
         Pageable pageable = PageRequest.of(
                 page, size, parseSort(sort));

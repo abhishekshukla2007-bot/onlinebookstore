@@ -83,9 +83,12 @@ public class OrderService {
             Long userId, String idempotencyKey) {
 
         validateIdempotencyKey(idempotencyKey);
-
+        // Serialize checkout and cart mutations for the same user,
+        // including requests handled by different application instances.
         User user = lockUser(userId);
 
+        // Check idempotency before validating the cart because a
+        // successful previous checkout would have cleared the cart.
         Optional<Order> existingOrder =
                 orderRepository.findByUserIdAndIdempotencyKey(
                         userId, idempotencyKey);
@@ -93,7 +96,7 @@ public class OrderService {
         if (existingOrder.isPresent()) {
             return OrderMapper.toResponse(existingOrder.get());
         }
-
+        // Existing cart validation logic follows...
         Cart cart = findNonEmptyCart(userId);
 
         Map<Long, Book> lockedBooks = lockBooks(cart);
@@ -147,12 +150,28 @@ public class OrderService {
                         new OrderNotFoundException(orderId));
     }
 
+    /**
+     * Locks the customer row for update to serialize checkout and cart
+     * mutations for the same user, including requests handled by different
+     * application instances.
+     *
+     * @param userId identifier of the customer to lock
+     * @return locked customer entity
+     * @throws InvalidCredentialsException if the customer does not exist
+     */
     private User lockUser(Long userId) {
 
         return userRepository.findByIdForUpdate(userId)
                 .orElseThrow(InvalidCredentialsException::new);
     }
 
+    /**
+     * Finds the customer's cart and ensures it is not empty.
+     *
+     * @param userId identifier of the customer whose cart is requested
+     * @return non-empty cart entity
+     * @throws EmptyCartException if the cart is empty or does not exist
+     */
     private Cart findNonEmptyCart(Long userId) {
 
         return cartRepository.findByUserId(userId)
@@ -160,8 +179,18 @@ public class OrderService {
                 .orElseThrow(EmptyCartException::new);
     }
 
+    /*
+     * Locks all books in the cart for update to serialize inventory mutations
+     * for the same book, including requests handled by different application
+     * instances.
+     *
+     * @param cart customer cart containing books to lock
+     * @return map of locked books keyed by their identifiers
+     * @throws BookNotFoundException if any book no longer exists
+     */
     private Map<Long, Book> lockBooks(Cart cart) {
-
+        // Acquire book locks in ascending ID order to reduce
+        // deadlock risk when concurrent orders contain common books.
         List<Long> bookIds = cart.getItems().stream()
                 .map(item -> item.getBook().getId())
                 .distinct()
@@ -183,6 +212,14 @@ public class OrderService {
         return lockedBooks;
     }
 
+    /*
+     * Validates that each cart item has sufficient stock in the locked books.
+     *
+     * @param cart customer cart containing items to validate
+     * @param lockedBooks map of locked books keyed by their identifiers
+     * @throws InsufficientStockException if any requested quantity is
+     *         unavailable
+     */
     private void validateStock(
             Cart cart, Map<Long, Book> lockedBooks) {
 
@@ -198,6 +235,12 @@ public class OrderService {
         }
     }
 
+    /*
+     * Deducts the purchased quantity from each book's inventory.
+     *
+     * @param cart customer cart containing purchased items
+     * @param lockedBooks map of locked books keyed by their identifiers
+     */
     private void deductStock(
             Cart cart, Map<Long, Book> lockedBooks) {
 
@@ -210,6 +253,13 @@ public class OrderService {
         }
     }
 
+    /**
+     * Validates the idempotency key to ensure it is not blank and does not
+     * exceed the maximum length.
+     *
+     * @param key idempotency key to validate
+     * @throws InvalidRequestException if the key is invalid
+     */
     private void validateIdempotencyKey(String key) {
 
         if (key == null

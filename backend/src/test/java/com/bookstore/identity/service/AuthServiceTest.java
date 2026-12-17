@@ -1,12 +1,15 @@
 package com.bookstore.identity.service;
 
 import com.bookstore.common.exception.InvalidRequestException;
-import com.bookstore.identity.dto.*;
+import com.bookstore.identity.dto.LoginRequest;
+import com.bookstore.identity.dto.LoginResponse;
+import com.bookstore.identity.dto.RegisterRequest;
+import com.bookstore.identity.dto.RegisterResponse;
 import com.bookstore.identity.entity.User;
-import com.bookstore.identity.exception.*;
+import com.bookstore.identity.exception.DuplicateEmailException;
+import com.bookstore.identity.exception.InvalidCredentialsException;
 import com.bookstore.identity.repository.UserRepository;
 import com.bookstore.security.JwtService;
-
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -17,7 +20,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 

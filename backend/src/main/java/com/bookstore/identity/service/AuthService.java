@@ -21,6 +21,8 @@ import java.util.Locale;
 @Service
 public class AuthService {
 
+    private static final int MAX_BCRYPT_PASSWORD_BYTES = 72;
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -99,7 +101,7 @@ public class AuthService {
         String email = normalizeEmail(request.email());
 
         if (request.password()
-                .getBytes(StandardCharsets.UTF_8).length > 72) {
+                .getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_PASSWORD_BYTES) {
             throw new InvalidCredentialsException();
         }
 
@@ -140,7 +142,7 @@ public class AuthService {
      */
     private void validatePasswordLength(String password) {
         //Respect BCrypt's password input limit
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
+        if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BCRYPT_PASSWORD_BYTES) {
             throw new InvalidRequestException(
                     "Password must not exceed 72 UTF-8 bytes");
         }
