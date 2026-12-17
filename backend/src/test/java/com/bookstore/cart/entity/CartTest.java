@@ -159,4 +159,53 @@ class CartTest {
         assertThatThrownBy(() -> cart.getItems().clear())
                 .isInstanceOf(UnsupportedOperationException.class);
     }
+
+    @Test
+    void shouldRejectZeroQuantityDuringUpdate() {
+
+        cart.addItem(book, 2);
+
+        assertThatThrownBy(() ->
+                cart.updateItem(book.getId(), 0))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("Quantity must be positive");
+
+        assertThat(cart.getItems().getFirst().getQuantity())
+                .isEqualTo(2);
+    }
+
+    @Test
+    void shouldRejectNegativeQuantityDuringUpdate() {
+
+        cart.addItem(book, 2);
+
+        assertThatThrownBy(() ->
+                cart.updateItem(book.getId(), -1))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        assertThat(cart.getItems().getFirst().getQuantity())
+                .isEqualTo(2);
+    }
+
+    @Test
+    void shouldRejectQuantityOverflow() {
+
+        Book highStockBook = new Book(
+                2L,
+                "9780134685991",
+                "Effective Java",
+                "Joshua Bloch",
+                new BigDecimal("799.00"),
+                Integer.MAX_VALUE);
+
+        cart.addItem(highStockBook, Integer.MAX_VALUE);
+
+        assertThatThrownBy(() ->
+                cart.addItem(highStockBook, 1))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessage("Requested quantity is too large");
+
+        assertThat(cart.getItems().getFirst().getQuantity())
+                .isEqualTo(Integer.MAX_VALUE);
+    }
 }
