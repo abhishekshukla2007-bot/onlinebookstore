@@ -5,9 +5,12 @@ import com.bookstore.catalogue.exception.BookNotFoundException;
 import com.bookstore.catalogue.exception.InsufficientStockException;
 import com.bookstore.identity.exception.DuplicateEmailException;
 import com.bookstore.identity.exception.InvalidCredentialsException;
+import com.bookstore.order.exception.EmptyCartException;
+import com.bookstore.order.exception.OrderNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -203,6 +206,66 @@ public class GlobalExceptionHandler {
                 exception.getMessage());
 
         problem.setTitle("Cart Item Not Found");
+
+        return problem;
+    }
+
+    /**
+     * Creates a conflict response for an attempt to place an order with an
+     * empty shopping cart.
+     *
+     * @param exception the exception describing the empty cart
+     * @return a problem response with HTTP 409 status
+     */
+    @ExceptionHandler(EmptyCartException.class)
+    public ProblemDetail handleEmptyCart(
+            EmptyCartException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage());
+
+        problem.setTitle("Empty Cart");
+
+        return problem;
+    }
+
+    /**
+     * Creates a not-found response for an order lookup that could not be
+     * satisfied.
+     *
+     * @param exception the exception describing the missing order
+     * @return a problem response with HTTP 404 status
+     */
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ProblemDetail handleOrderNotFound(
+            OrderNotFoundException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                exception.getMessage());
+
+        problem.setTitle("Order Not Found");
+
+        return problem;
+    }
+
+    /**
+     * Creates a bad-request response for a missing required request header.
+     *
+     * @param exception the exception describing the missing header
+     * @return a problem response with HTTP 400 status
+     */
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ProblemDetail handleMissingRequestHeader(
+            MissingRequestHeaderException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.BAD_REQUEST,
+                "Required header is missing: "
+                        + exception.getHeaderName());
+
+        problem.setTitle("Missing Request Header");
 
         return problem;
     }

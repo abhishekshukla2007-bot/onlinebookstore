@@ -1,0 +1,225 @@
+package com.bookstore.order.service;
+
+import com.bookstore.cart.entity.Cart;
+import com.bookstore.cart.entity.CartItem;
+import com.bookstore.cart.repository.CartRepository;
+import com.bookstore.catalogue.entity.Book;
+import com.bookstore.catalogue.exception.BookNotFoundException;
+import com.bookstore.catalogue.exception.InsufficientStockException;
+import com.bookstore.catalogue.repository.BookRepository;
+import com.bookstore.common.dto.PageResponse;
+import com.bookstore.common.exception.InvalidRequestException;
+import com.bookstore.identity.entity.User;
+import com.bookstore.identity.exception.InvalidCredentialsException;
+import com.bookstore.identity.repository.UserRepository;
+import com.bookstore.order.dto.OrderResponse;
+import com.bookstore.order.entity.Order;
+import com.bookstore.order.exception.EmptyCartException;
+import com.bookstore.order.exception.OrderNotFoundException;
+import com.bookstore.order.mapper.OrderMapper;
+import com.bookstore.order.repository.OrderRepository;
+
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Coordinates transactional checkout, inventory updates, and customer-scoped
+ * order history and detail retrieval.
+ */
+@Service
+public class OrderService {
+
+    private static final int MAX_IDEMPOTENCY_KEY_LENGTH = 100;
+
+    private final OrderRepository orderRepository;
+    private final CartRepository cartRepository;
+    private final BookRepository bookRepository;
+    private final UserRepository userRepository;
+
+    /**
+     * Creates the service with repositories required to coordinate order,
+     * cart, inventory, and customer state.
+     *
+     * @param orderRepository order persistence operations
+     * @param cartRepository customer cart lookup
+     * @param bookRepository catalogue lookup and inventory locking
+     * @param userRepository customer lookup and checkout locking
+     */
+    public OrderService(
+            OrderRepository orderRepository,
+            CartRepository cartRepository,
+            BookRepository bookRepository,
+            UserRepository userRepository) {
+
+        this.orderRepository = orderRepository;
+        this.cartRepository = cartRepository;
+        this.bookRepository = bookRepository;
+        this.userRepository = userRepository;
+    }
+
+    /**
+     * Converts the customer's current cart into an order in one transaction.
+     * A repeated key for the same customer returns the original order without
+     * consuming the cart or inventory again.
+     *
+     * @param userId customer placing the order
+     * @param idempotencyKey key used to make retries safe
+     * @return created order, or the existing order for a repeated key
+     * @throws InvalidRequestException if the key is blank or too long
+     * @throws InvalidCredentialsException if the customer does not exist
+     * @throws EmptyCartException if there are no cart items to purchase
+     * @throws BookNotFoundException if a cart book no longer exists
+     * @throws InsufficientStockException if any requested quantity is
+     *         unavailable
+     */
+    @Transactional
+    public OrderResponse checkout(
+            Long userId, String idempotencyKey) {
+
+        validateIdempotencyKey(idempotencyKey);
+
+        User user = lockUser(userId);
+
+        Optional<Order> existingOrder =
+                orderRepository.findByUserIdAndIdempotencyKey(
+                        userId, idempotencyKey);
+
+        if (existingOrder.isPresent()) {
+            return OrderMapper.toResponse(existingOrder.get());
+        }
+
+        Cart cart = findNonEmptyCart(userId);
+
+        Map<Long, Book> lockedBooks = lockBooks(cart);
+
+        validateStock(cart, lockedBooks);
+
+        Order order = Order.fromCart(
+                user, cart, lockedBooks, idempotencyKey);
+
+        deductStock(cart, lockedBooks);
+
+        Order savedOrder = orderRepository.saveAndFlush(order);
+
+        cart.clear();
+
+        return OrderMapper.toResponse(savedOrder);
+    }
+
+    /**
+     * Retrieves one page of orders belonging to the specified customer.
+     *
+     * @param userId customer whose order history is requested
+     * @param pageable page number, size, and sorting configuration
+     * @return requested page of order responses
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<OrderResponse> getOrders(
+            Long userId, Pageable pageable) {
+
+        return PageResponse.from(
+                orderRepository.findByUserId(userId, pageable)
+                        .map(OrderMapper::toResponse));
+    }
+
+    /**
+     * Retrieves an order only when it belongs to the specified customer.
+     *
+     * @param userId customer requesting the order
+     * @param orderId identifier of the requested order
+     * @return matching order response
+     * @throws OrderNotFoundException if no such customer-owned order exists
+     */
+    @Transactional(readOnly = true)
+    public OrderResponse getOrder(
+            Long userId, Long orderId) {
+
+        return orderRepository
+                .findByIdAndUserId(orderId, userId)
+                .map(OrderMapper::toResponse)
+                .orElseThrow(() ->
+                        new OrderNotFoundException(orderId));
+    }
+
+    private User lockUser(Long userId) {
+
+        return userRepository.findByIdForUpdate(userId)
+                .orElseThrow(InvalidCredentialsException::new);
+    }
+
+    private Cart findNonEmptyCart(Long userId) {
+
+        return cartRepository.findByUserId(userId)
+                .filter(cart -> !cart.isEmpty())
+                .orElseThrow(EmptyCartException::new);
+    }
+
+    private Map<Long, Book> lockBooks(Cart cart) {
+
+        List<Long> bookIds = cart.getItems().stream()
+                .map(item -> item.getBook().getId())
+                .distinct()
+                .sorted()
+                .toList();
+
+        Map<Long, Book> lockedBooks = new LinkedHashMap<>();
+
+        for (Long bookId : bookIds) {
+
+            Book book = bookRepository
+                    .findByIdForUpdate(bookId)
+                    .orElseThrow(() ->
+                            new BookNotFoundException(bookId));
+
+            lockedBooks.put(bookId, book);
+        }
+
+        return lockedBooks;
+    }
+
+    private void validateStock(
+            Cart cart, Map<Long, Book> lockedBooks) {
+
+        for (CartItem item : cart.getItems()) {
+
+            Long bookId = item.getBook().getId();
+
+            Book book = lockedBooks.get(bookId);
+
+            if (!book.hasSufficientStock(item.getQuantity())) {
+                throw new InsufficientStockException(bookId);
+            }
+        }
+    }
+
+    private void deductStock(
+            Cart cart, Map<Long, Book> lockedBooks) {
+
+        for (CartItem item : cart.getItems()) {
+
+            Book book = lockedBooks.get(
+                    item.getBook().getId());
+
+            book.deductStock(item.getQuantity());
+        }
+    }
+
+    private void validateIdempotencyKey(String key) {
+
+        if (key == null
+                || key.isBlank()
+                || key.length() > MAX_IDEMPOTENCY_KEY_LENGTH) {
+
+            throw new InvalidRequestException(
+                    "Idempotency-Key must contain 1 to "
+                            + MAX_IDEMPOTENCY_KEY_LENGTH
+                            + " characters");
+        }
+    }
+}

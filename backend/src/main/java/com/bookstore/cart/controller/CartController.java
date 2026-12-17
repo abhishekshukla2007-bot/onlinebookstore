@@ -5,6 +5,7 @@ import com.bookstore.cart.dto.CartResponse;
 import com.bookstore.cart.dto.UpdateCartItemRequest;
 import com.bookstore.cart.service.CartService;
 
+import com.bookstore.security.AuthenticatedUser;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 
@@ -52,7 +53,7 @@ public class CartController {
     public CartResponse getCart(
             @AuthenticationPrincipal Jwt jwt) {
 
-        return cartService.getCart(getUserId(jwt));
+        return cartService.getCart(AuthenticatedUser.getId(jwt));
     }
 
     /**
@@ -67,7 +68,7 @@ public class CartController {
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody AddCartItemRequest request) {
 
-        return cartService.addItem(getUserId(jwt), request);
+        return cartService.addItem(AuthenticatedUser.getId(jwt), request);
     }
 
     /**
@@ -85,7 +86,7 @@ public class CartController {
             @Valid @RequestBody UpdateCartItemRequest request) {
 
         return cartService.updateItem(
-                getUserId(jwt), bookId, request);
+                AuthenticatedUser.getId(jwt), bookId, request);
     }
 
     /**
@@ -100,16 +101,7 @@ public class CartController {
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable @Positive Long bookId) {
 
-        cartService.removeItem(getUserId(jwt), bookId);
+        cartService.removeItem(AuthenticatedUser.getId(jwt), bookId);
     }
 
-    /**
-     * Extracts the user ID from the JWT token.
-     *
-     * @param jwt the JWT token containing the user's authentication information
-     * @return the user ID extracted from the JWT token
-     */
-    private Long getUserId(Jwt jwt) {
-        return Long.valueOf(jwt.getSubject());
-    }
 }
