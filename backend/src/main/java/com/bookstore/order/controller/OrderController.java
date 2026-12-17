@@ -27,6 +27,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 
+/**
+ * HTTP endpoints for checking out a cart and viewing a customer's orders.
+ * Every operation scopes order data to the authenticated user.
+ */
 @RestController
 @RequestMapping("/api/v1/orders")
 public class OrderController {
@@ -35,10 +39,22 @@ public class OrderController {
 
     private final OrderService orderService;
 
+    /**
+     * Creates the controller with the order workflow service.
+     *
+     * @param orderService service that performs order operations
+     */
     public OrderController(OrderService orderService) {
         this.orderService = orderService;
     }
 
+    /**
+     * Checks out the authenticated user's cart.
+     *
+     * @param jwt authenticated principal used to identify the customer
+     * @param idempotencyKey client key that makes retries safe
+     * @return created order and its resource location
+     */
     @PostMapping("/checkout")
     public ResponseEntity<OrderResponse> checkout(
             @AuthenticationPrincipal Jwt jwt,
@@ -61,6 +77,14 @@ public class OrderController {
                 .body(response);
     }
 
+    /**
+     * Returns a page of the authenticated user's order history, newest first.
+     *
+     * @param jwt authenticated principal used to identify the customer
+     * @param page zero-based page index
+     * @param size requested page size, from 1 to 100
+     * @return page of the customer's orders
+     */
     @GetMapping
     public PageResponse<OrderResponse> getOrders(
             @AuthenticationPrincipal Jwt jwt,
@@ -80,6 +104,13 @@ public class OrderController {
                 PageRequest.of(page, size, sort));
     }
 
+    /**
+     * Retrieves one order owned by the authenticated user.
+     *
+     * @param jwt authenticated principal used to identify the customer
+     * @param orderId identifier of the requested order
+     * @return the order and its line items
+     */
     @GetMapping("/{orderId}")
     public OrderResponse getOrder(
             @AuthenticationPrincipal Jwt jwt,

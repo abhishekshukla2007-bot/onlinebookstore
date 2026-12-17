@@ -15,7 +15,8 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 
 /**
- * Entity representing an item in an order.
+ * A purchased book line with title and price values captured at checkout,
+ * independent of later catalogue changes.
  */
 @Entity
 @Table(name = "order_items")
@@ -51,12 +52,12 @@ public class OrderItem {
     protected OrderItem() {
     }
 
-    /*
-     * Constructs an OrderItem with the specified order, book, and quantity.
+    /**
+     * Creates an order line using the book's current details as a snapshot.
      *
-     * @param order    the order to which this item belongs
-     * @param book     the book associated with this item
-     * @param quantity the quantity of the book in this item
+     * @param order order to which this line belongs
+     * @param book book whose identifying and price details are captured
+     * @param quantity number of copies purchased
      * @throws IllegalArgumentException if quantity is not positive
      */
     public OrderItem(Order order, Book book, int quantity) {
@@ -76,9 +77,9 @@ public class OrderItem {
     }
 
     /**
-     * Returns the ID of this order item.
+     * Returns the identifier of the book represented by this line.
      *
-     * @return the ID of this order item
+     * @return book identifier
      */
     public Long getBookId() {
         return bookId;
@@ -120,4 +121,3 @@ public class OrderItem {
         return subtotal;
     }
 }
-

@@ -32,6 +32,10 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Exercises simultaneous checkouts to verify inventory locking, idempotency,
+ * and consistent handling of competing cart submissions.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
 class OrderConcurrencyTest {
@@ -325,14 +329,26 @@ class OrderConcurrencyTest {
                 .getTotalElements();
     }
 
+    /**
+     * Captures either the order produced by a concurrent checkout or its
+     * expected business failure.
+     *
+     * @param userId customer whose checkout completed
+     * @param order successful order response, or {@code null} on failure
+     * @param failure expected checkout failure, or {@code null} on success
+     */
     private record CheckoutResult(
             Long userId,
             OrderResponse order,
             RuntimeException failure) {
 
+        /**
+         * Indicates whether this checkout produced an order.
+         *
+         * @return {@code true} when the checkout succeeded
+         */
         boolean successful() {
             return order != null;
         }
     }
 }
-

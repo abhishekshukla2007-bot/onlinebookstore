@@ -28,6 +28,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * A confirmed purchase belonging to a customer, including immutable
+ * price-snapshot line items and the key used to make checkout retries safe.
+ */
 @Entity
 @Table(name = "orders")
 public class Order {
@@ -62,6 +66,9 @@ public class Order {
     )
     private List<OrderItem> items = new ArrayList<>();
 
+    /**
+     * Protected no-args constructor for JPA.
+     */
     protected Order() {
     }
 
@@ -73,6 +80,18 @@ public class Order {
         this.totalAmount = BigDecimal.ZERO;
     }
 
+    /**
+     * Builds a confirmed order from a non-empty cart and the corresponding
+     * books already locked for checkout.
+     *
+     * @param user customer placing the order
+     * @param cart customer's cart to snapshot
+     * @param lockedBooks books locked for update, indexed by book identifier
+     * @param idempotencyKey key identifying this checkout attempt
+     * @return new confirmed order with calculated line items and total
+     * @throws EmptyCartException if the cart contains no items
+     * @throws NullPointerException if a cart book is missing from lockedBooks
+     */
     public static Order fromCart(
             User user,
             Cart cart,
@@ -109,31 +128,64 @@ public class Order {
         totalAmount = totalAmount.add(item.getSubtotal());
     }
 
+    /**
+     * Sets the creation timestamp immediately before persistence.
+     */
     @PrePersist
     protected void onCreate() {
         createdAt = Instant.now();
     }
 
+    /**
+     * Returns the identifier assigned to this order.
+     *
+     * @return persistent order identifier, or {@code null} before persistence
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Returns this order's lifecycle status.
+     *
+     * @return order status
+     */
     public OrderStatus getStatus() {
         return status;
     }
 
+    /**
+     * Returns the sum of all line-item subtotals.
+     *
+     * @return order total
+     */
     public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
+    /**
+     * Returns the client-provided key used to deduplicate checkout retries.
+     *
+     * @return idempotency key
+     */
     public String getIdempotencyKey() {
         return idempotencyKey;
     }
 
+    /**
+     * Returns when the order was created.
+     *
+     * @return creation timestamp, or {@code null} before persistence
+     */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
+    /**
+     * Returns an unmodifiable snapshot of this order's line items.
+     *
+     * @return order line items
+     */
     public List<OrderItem> getItems() {
         return List.copyOf(items);
     }

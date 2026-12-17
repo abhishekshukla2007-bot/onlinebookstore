@@ -14,6 +14,9 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * Unit tests for order construction, totals, item snapshots, and immutability.
+ */
 class OrderTest {
 
     private static final String IDEMPOTENCY_KEY =

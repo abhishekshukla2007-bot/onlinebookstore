@@ -1,8 +1,9 @@
 package com.bookstore.order.entity;
 
 /**
- * Enum representing the status of an order.
+ * Lifecycle state of a bookstore order.
  */
 public enum OrderStatus {
+    /** Order has been accepted and confirmed. */
     CONFIRMED
 }

@@ -28,6 +28,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+/**
+ * Coordinates transactional checkout, inventory updates, and customer-scoped
+ * order history and detail retrieval.
+ */
 @Service
 public class OrderService {
 
@@ -38,6 +42,15 @@ public class OrderService {
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
 
+    /**
+     * Creates the service with repositories required to coordinate order,
+     * cart, inventory, and customer state.
+     *
+     * @param orderRepository order persistence operations
+     * @param cartRepository customer cart lookup
+     * @param bookRepository catalogue lookup and inventory locking
+     * @param userRepository customer lookup and checkout locking
+     */
     public OrderService(
             OrderRepository orderRepository,
             CartRepository cartRepository,
@@ -50,6 +63,21 @@ public class OrderService {
         this.userRepository = userRepository;
     }
 
+    /**
+     * Converts the customer's current cart into an order in one transaction.
+     * A repeated key for the same customer returns the original order without
+     * consuming the cart or inventory again.
+     *
+     * @param userId customer placing the order
+     * @param idempotencyKey key used to make retries safe
+     * @return created order, or the existing order for a repeated key
+     * @throws InvalidRequestException if the key is blank or too long
+     * @throws InvalidCredentialsException if the customer does not exist
+     * @throws EmptyCartException if there are no cart items to purchase
+     * @throws BookNotFoundException if a cart book no longer exists
+     * @throws InsufficientStockException if any requested quantity is
+     *         unavailable
+     */
     @Transactional
     public OrderResponse checkout(
             Long userId, String idempotencyKey) {
@@ -84,6 +112,13 @@ public class OrderService {
         return OrderMapper.toResponse(savedOrder);
     }
 
+    /**
+     * Retrieves one page of orders belonging to the specified customer.
+     *
+     * @param userId customer whose order history is requested
+     * @param pageable page number, size, and sorting configuration
+     * @return requested page of order responses
+     */
     @Transactional(readOnly = true)
     public PageResponse<OrderResponse> getOrders(
             Long userId, Pageable pageable) {
@@ -93,6 +128,14 @@ public class OrderService {
                         .map(OrderMapper::toResponse));
     }
 
+    /**
+     * Retrieves an order only when it belongs to the specified customer.
+     *
+     * @param userId customer requesting the order
+     * @param orderId identifier of the requested order
+     * @return matching order response
+     * @throws OrderNotFoundException if no such customer-owned order exists
+     */
     @Transactional(readOnly = true)
     public OrderResponse getOrder(
             Long userId, Long orderId) {

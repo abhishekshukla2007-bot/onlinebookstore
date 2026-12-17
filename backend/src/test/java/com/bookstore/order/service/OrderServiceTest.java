@@ -43,6 +43,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+/**
+ * Unit tests for checkout orchestration and customer-scoped order retrieval.
+ */
 @ExtendWith(MockitoExtension.class)
 class OrderServiceTest {
 
