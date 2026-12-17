@@ -25,6 +25,10 @@ import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Verifies concurrent cart requests create a single cart and do not lose
+ * quantity updates.
+ */
 @SpringBootTest
 @ActiveProfiles("test")
 class CartConcurrencyTest {

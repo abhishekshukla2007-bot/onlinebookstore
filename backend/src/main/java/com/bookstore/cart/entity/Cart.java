@@ -111,13 +111,14 @@ public class Cart {
         }
     }
 
-    /*
-     * Updates the quantity of a book in the cart.
+    /**
+     * Replaces the quantity of an existing book in the cart.
      *
-     * @param bookId   the ID of the book to update
-     * @param quantity the new quantity to set
-     * @throws CartItemNotFoundException if the book is not found in the cart
-     * @throws IllegalArgumentException  if {@code quantity} is not positive or if there is insufficient stock for the book
+     * @param bookId identifier of the book to update
+     * @param quantity new quantity to set
+     * @throws CartItemNotFoundException if the book is not in the cart
+     * @throws IllegalArgumentException if the quantity is invalid or exceeds
+     *         available stock
      */
     public void updateItem(Long bookId, int quantity) {
 
@@ -128,11 +129,11 @@ public class Cart {
         item.updateQuantity(quantity);
     }
 
-    /*
+    /**
      * Removes a book from the cart.
      *
-     * @param bookId the ID of the book to remove
-     * @throws CartItemNotFoundException if the book is not found in the cart
+     * @param bookId identifier of the book to remove
+     * @throws CartItemNotFoundException if the book is not in the cart
      */
     public void removeItem(Long bookId) {
 
@@ -171,11 +172,11 @@ public class Cart {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    /*
-     * Finds a cart item by the book ID.
+    /**
+     * Finds a cart line by its catalogue book identifier.
      *
-     * @param bookId the ID of the book to find
-     * @return an Optional containing the found CartItem, or empty if not found
+     * @param bookId identifier of the book to find
+     * @return matching item, or an empty result if absent
      */
     private Optional<CartItem> findItem(Long bookId) {
 
@@ -185,10 +186,10 @@ public class Cart {
                 .findFirst();
     }
 
-    /*
-     * Gets the ID of this cart.
+    /**
+     * Returns the identifier assigned to this cart.
      *
-     * @return the ID of the cart
+     * @return cart identifier, or {@code null} before persistence
      */
     public Long getId() {
         return id;

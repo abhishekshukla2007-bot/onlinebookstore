@@ -29,6 +29,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
+/**
+ * Unit tests for cart service workflows and their customer, catalogue, and
+ * persistence interactions.
+ */
 @ExtendWith(MockitoExtension.class)
 class CartServiceTest {
 

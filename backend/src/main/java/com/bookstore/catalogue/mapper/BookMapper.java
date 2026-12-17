@@ -3,8 +3,8 @@ package com.bookstore.catalogue.mapper;
 import com.bookstore.catalogue.dto.BookResponse;
 import com.bookstore.catalogue.entity.Book;
 
-/*
- * Mapper class for converting between Book entities and BookResponse DTOs.
+/**
+ * Converts catalogue entities to their public response representation.
  */
 public final class BookMapper {
 

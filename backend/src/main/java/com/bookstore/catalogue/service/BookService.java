@@ -13,33 +13,28 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
-/*
- * Service class for managing books in the catalogue.
+/**
+ * Provides read-only catalogue lookup and pagination operations.
  */
 @Service
 @Transactional(readOnly = true)
 public class BookService {
 
-    /**
-     * Constructs a new BookService instance with the specified BookRepository.
-     *
-     * @param bookRepository the repository for managing books
-     */
     private final BookRepository bookRepository;
 
     /**
-     * Constructs a new BookService instance with the specified BookRepository.
+     * Creates the service with its catalogue persistence dependency.
      *
-     * @param bookRepository the repository for managing books
+     * @param bookRepository repository used to retrieve books
      */
     public BookService(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
     }
 
     /**
-     * Retrieves all books from the repository.
+     * Retrieves every book in the catalogue.
      *
-     * @return a list of all books
+     * @return all catalogue books as response objects
      */
     public List<BookResponse> getAllBooks() {
         return bookRepository.findAll()
@@ -52,7 +47,8 @@ public class BookService {
      * Retrieves a book by its unique identifier.
      *
      * @param bookId the unique identifier of the book
-     * @return the corresponding BookResponse DTO
+     * @return the corresponding book response
+     * @throws BookNotFoundException if no book has the requested identifier
      */
     public BookResponse getBookById(Long bookId) {
         return bookRepository.findById(bookId)

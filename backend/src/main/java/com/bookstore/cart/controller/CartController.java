@@ -22,8 +22,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/*
- * REST controller for managing the shopping cart.
+/**
+ * Provides authenticated HTTP operations for retrieving and changing a
+ * customer's shopping cart.
  */
 @RestController
 @RequestMapping("/api/v1/cart")

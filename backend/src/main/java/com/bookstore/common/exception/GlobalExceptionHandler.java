@@ -24,6 +24,12 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 public class GlobalExceptionHandler {
 
     /**
+     * Creates the exception advice used by the application.
+     */
+    public GlobalExceptionHandler() {
+    }
+
+    /**
      * Creates a not-found response for a book lookup that could not be
      * satisfied.
      *

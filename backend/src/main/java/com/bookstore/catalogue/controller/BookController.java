@@ -17,6 +17,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
 
+/**
+ * Provides public, paginated access to the bookstore catalogue.
+ */
 @RestController
 @RequestMapping("/api/v1/books")
 public class BookController {
@@ -26,10 +29,25 @@ public class BookController {
 
     private final BookService bookService;
 
+    /**
+     * Creates the controller with the catalogue service.
+     *
+     * @param bookService service that retrieves catalogue data
+     */
     public BookController(BookService bookService) {
         this.bookService = bookService;
     }
 
+    /**
+     * Returns a page of books using validated pagination and sorting options.
+     *
+     * @param page zero-based page index
+     * @param size requested page size, from 1 to 100
+     * @param sort comma-separated field and direction, such as {@code title,asc}
+     * @return requested catalogue page and pagination metadata
+     * @throws InvalidRequestException if the sorting field or direction is
+     *         unsupported or malformed
+     */
     @GetMapping
     public PageResponse<BookResponse> getAllBooks(
             @RequestParam(defaultValue = "0")
@@ -47,6 +65,12 @@ public class BookController {
         return bookService.getAllBooks(pageable);
     }
 
+    /**
+     * Retrieves a book by its identifier.
+     *
+     * @param id positive catalogue identifier
+     * @return the requested book's public details
+     */
     @GetMapping("/{id}")
     public BookResponse getBookById(
             @PathVariable @Positive Long id) {

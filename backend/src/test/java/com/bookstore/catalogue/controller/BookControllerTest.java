@@ -26,6 +26,10 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Verifies catalogue HTTP responses, pagination, sorting, and request
+ * validation.
+ */
 @WebMvcTest(BookController.class)
 @AutoConfigureMockMvc(addFilters = false)
 class BookControllerTest {

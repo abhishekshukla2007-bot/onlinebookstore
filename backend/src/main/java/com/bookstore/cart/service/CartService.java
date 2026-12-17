@@ -10,6 +10,7 @@ import com.bookstore.cart.mapper.CartMapper;
 import com.bookstore.cart.repository.CartRepository;
 import com.bookstore.catalogue.entity.Book;
 import com.bookstore.catalogue.exception.BookNotFoundException;
+import com.bookstore.catalogue.exception.InsufficientStockException;
 import com.bookstore.catalogue.repository.BookRepository;
 import com.bookstore.identity.entity.User;
 import com.bookstore.identity.exception.InvalidCredentialsException;
@@ -60,12 +61,15 @@ public class CartService {
                 .orElseGet(CartMapper::emptyCart);
     }
 
-    /*
-     * Adds an item to the user's shopping cart.
+    /**
+     * Adds a book to the customer's cart, creating the cart if necessary.
      *
-     * @param userId  the ID of the user whose cart is to be updated
-     * @param request the request containing the book ID and quantity to add
-     * @return a {@link CartResponse} representing the updated cart
+     * @param userId identifier of the customer whose cart is updated
+     * @param request book identifier and quantity to add
+     * @return the updated cart representation
+     * @throws InvalidCredentialsException if the customer does not exist
+     * @throws BookNotFoundException if the requested book does not exist
+     * @throws InsufficientStockException if requested quantity exceeds stock
      */
     @Transactional
     public CartResponse addItem(
@@ -138,13 +142,13 @@ public class CartService {
                 .orElseThrow(InvalidCredentialsException::new);
     }
 
-    /*
-     * Finds the cart for the specified user and book.
+    /**
+     * Finds the customer's cart containing the requested book.
      *
-     * @param userId the ID of the user whose cart is to be found
-     * @param bookId the ID of the book to find in the cart
-     * @return the {@link Cart} entity containing the specified book
-     * @throws CartItemNotFoundException if the cart or item is not found
+     * @param userId identifier of the customer whose cart is searched
+     * @param bookId identifier of the required cart item
+     * @return cart containing the item
+     * @throws CartItemNotFoundException if the cart does not contain the item
      */
     private Cart findCart(Long userId, Long bookId) {
 
