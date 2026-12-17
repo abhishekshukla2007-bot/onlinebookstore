@@ -22,6 +22,12 @@ import org.springframework.security.config.Customizer;
 public class SecurityConfig {
 
     /**
+     * Creates the HTTP security configuration.
+     */
+    public SecurityConfig() {
+    }
+
+    /**
      * Builds the security chain for public catalogue/authentication routes and
      * protected customer endpoints.
      *

@@ -31,6 +31,12 @@ public interface UserRepository
      */
     boolean existsByEmail(String email);
 
+    /**
+     * Finds and write-locks the account row for a transaction.
+     *
+     * @param userId identifier of the account to lock
+     * @return the locked account, or an empty result if it does not exist
+     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT u FROM User u WHERE u.id = :userId")
     Optional<User> findByIdForUpdate(

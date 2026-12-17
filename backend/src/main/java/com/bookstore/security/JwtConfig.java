@@ -19,6 +19,12 @@ import java.nio.charset.StandardCharsets;
 public class JwtConfig {
 
     /**
+     * Creates the JWT encoder and decoder configuration.
+     */
+    public JwtConfig() {
+    }
+
+    /**
      * Builds the HMAC-SHA256 signing key from the configured UTF-8 secret.
      *
      * @param secret configured JWT signing secret

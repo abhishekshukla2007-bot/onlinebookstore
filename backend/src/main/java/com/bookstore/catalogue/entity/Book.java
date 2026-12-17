@@ -6,14 +6,17 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/*
- * Represents a book in the catalogue.
+/**
+ * Catalogue entity containing a book's identifying details, price, inventory,
+ * and audit timestamps.
  */
 @Entity
 @Table(name = "books")
 public class Book {
 
-    /** Constructs a new Book instance */
+    /**
+     * Creates an empty entity instance for JPA.
+     */
     protected Book() {
         // Required by JPA
     }
@@ -97,50 +100,113 @@ public class Book {
         updatedAt = Instant.now();
     }
 
+    /**
+     * Returns the database identifier assigned to this book.
+     *
+     * @return book identifier, or {@code null} before persistence
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Returns the book's International Standard Book Number.
+     *
+     * @return book ISBN
+     */
     public String getIsbn() {
         return isbn;
     }
 
+    /**
+     * Returns the catalogue title.
+     *
+     * @return book title
+     */
     public String getTitle() {
         return title;
     }
 
+    /**
+     * Returns the book's author.
+     *
+     * @return author
+     */
     public String getAuthor() {
         return author;
     }
 
+    /**
+     * Returns the current catalogue price.
+     *
+     * @return book price
+     */
     public BigDecimal getPrice() {
         return price;
     }
 
+    /**
+     * Returns the time of the most recent persistence update.
+     *
+     * @return update timestamp
+     */
     public Instant getUpdatedAt() {
         return updatedAt;
     }
 
+    /**
+     * Sets the update timestamp.
+     *
+     * @param updatedAt timestamp to assign
+     */
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
     }
 
+    /**
+     * Returns the time this book was first persisted.
+     *
+     * @return creation timestamp
+     */
     public Instant getCreatedAt() {
         return createdAt;
     }
 
+    /**
+     * Sets the creation timestamp.
+     *
+     * @param createdAt timestamp to assign
+     */
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
     }
 
+    /**
+     * Returns the number of copies currently available for purchase.
+     *
+     * @return available stock count
+     */
     public int getAvailableStock() {
         return availableStock;
     }
 
+    /**
+     * Checks whether a positive quantity can be supplied from current stock.
+     *
+     * @param quantity requested number of copies
+     * @return {@code true} if the quantity is positive and in stock
+     */
     public boolean hasSufficientStock(int quantity) {
         return quantity > 0 && availableStock >= quantity;
     }
 
+    /**
+     * Removes the requested quantity from available stock.
+     *
+     * @param quantity number of copies to deduct
+     * @throws IllegalArgumentException if the quantity is not positive
+     * @throws InsufficientStockException if available stock is too low
+     */
     public void deductStock(int quantity) {
 
         if (quantity <= 0) {

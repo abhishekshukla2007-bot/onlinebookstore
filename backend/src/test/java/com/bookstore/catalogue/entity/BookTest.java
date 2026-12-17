@@ -9,8 +9,8 @@ import java.math.BigDecimal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/*
- * Unit tests for the {@link Book} entity.
+/**
+ * Unit tests for book inventory validation and stock deduction behavior.
  */
 class BookTest {
 
@@ -89,4 +89,3 @@ class BookTest {
         )).isInstanceOf(IllegalArgumentException.class);
     }
 }
-

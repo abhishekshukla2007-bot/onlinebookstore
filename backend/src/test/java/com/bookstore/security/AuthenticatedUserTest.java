@@ -10,6 +10,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+/**
+ * Verifies valid JWT subjects are converted to customer IDs and malformed
+ * identities are rejected.
+ */
 class AuthenticatedUserTest {
 
     @Test

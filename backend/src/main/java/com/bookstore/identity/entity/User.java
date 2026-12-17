@@ -28,6 +28,9 @@ public class User {
             updatable = false)
     private Instant createdAt;
 
+    /**
+     * Protected no-args constructor for JPA.
+     */
     protected User() {
     }
 

@@ -14,8 +14,8 @@ import java.math.BigDecimal;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/*
- * Unit tests for the {@link Cart} entity.
+/**
+ * Unit tests for cart item operations, totals, validation, and encapsulation.
  */
 class CartTest {
 
@@ -160,4 +160,3 @@ class CartTest {
                 .isInstanceOf(UnsupportedOperationException.class);
     }
 }
-

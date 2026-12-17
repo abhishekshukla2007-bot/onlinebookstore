@@ -10,6 +10,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Verifies endpoint authorization rules for public, protected, and denied
+ * routes.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -67,4 +71,3 @@ class SecurityIntegrationTest {
                 .andExpect(status().isUnauthorized());
     }
 }
-

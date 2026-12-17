@@ -23,6 +23,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.verify;
 
+/**
+ * Unit tests for catalogue retrieval, missing-book handling, and pagination.
+ */
 @ExtendWith(MockitoExtension.class)
 class BookServiceTest {
 

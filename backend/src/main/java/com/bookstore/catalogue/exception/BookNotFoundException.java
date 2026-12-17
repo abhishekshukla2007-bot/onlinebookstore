@@ -1,6 +1,7 @@
 package com.bookstore.catalogue.exception;
-/*
- * Exception thrown when a book is not found in the catalogue.
+
+/**
+ * Indicates that a requested book is not present in the catalogue.
  */
 public class BookNotFoundException extends RuntimeException {
 

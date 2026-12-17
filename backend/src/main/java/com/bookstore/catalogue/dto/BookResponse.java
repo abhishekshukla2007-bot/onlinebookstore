@@ -2,8 +2,9 @@ package com.bookstore.catalogue.dto;
 
 import java.math.BigDecimal;
 
-/*
- * Data Transfer Object (DTO) representing a book response.
+/**
+ * Public catalogue details for a book, including its currently available
+ * stock.
  */
 public class BookResponse {
 
@@ -17,7 +18,8 @@ public class BookResponse {
      * @param price  the price of the book
      * @param availableStock the available stock of the book
      */
-    public BookResponse(Long id, String isbn, String title, String author, BigDecimal price , int availableStock) {
+    public BookResponse(Long id, String isbn, String title, String author,
+                        BigDecimal price, int availableStock) {
         this.id = id;
         this.isbn = isbn;
         this.title = title;
@@ -33,50 +35,110 @@ public class BookResponse {
     private BigDecimal price;
     private int availableStock;
 
+    /**
+     * Returns the book identifier.
+     *
+     * @return book identifier
+     */
     public Long id() {
         return id;
     }
 
+    /**
+     * Returns the book's ISBN.
+     *
+     * @return ISBN
+     */
     public String isbn() {
         return isbn;
     }
 
+    /**
+     * Returns the book title.
+     *
+     * @return title
+     */
     public String title() {
         return title;
     }
 
+    /**
+     * Returns the book author.
+     *
+     * @return author
+     */
     public String author() {
         return author;
     }
 
+    /**
+     * Returns the current catalogue price.
+     *
+     * @return book price
+     */
     public BigDecimal price() {
         return price;
     }
 
+    /**
+     * Returns the book identifier.
+     *
+     * @return book identifier
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Returns the book's ISBN.
+     *
+     * @return ISBN
+     */
     public String getIsbn() {
         return isbn;
     }
 
+    /**
+     * Returns the book title.
+     *
+     * @return title
+     */
     public String getTitle() {
         return title;
     }
 
+    /**
+     * Returns the book author.
+     *
+     * @return author
+     */
     public String getAuthor() {
         return author;
     }
 
+    /**
+     * Returns the current catalogue price.
+     *
+     * @return book price
+     */
     public BigDecimal getPrice() {
         return price;
     }
 
+    /**
+     * Returns the number of copies currently available.
+     *
+     * @return available stock count
+     */
     public int getAvailableStock() {
         return availableStock;
     }
 
+    /**
+     * Updates the available-stock value in this response object.
+     *
+     * @param availableStock updated available quantity
+     */
     public void setAvailableStock(int availableStock) {
         this.availableStock = availableStock;
     }
