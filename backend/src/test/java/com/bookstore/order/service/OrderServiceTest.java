@@ -27,6 +27,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import com.bookstore.payment.strategy.PaymentStrategy;
+import com.bookstore.payment.model.PaymentResult;
+import com.bookstore.payment.exception.PaymentFailedException;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -64,6 +67,9 @@ class OrderServiceTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private PaymentStrategy paymentStrategy;
 
     @InjectMocks
     private OrderService orderService;
@@ -104,6 +110,9 @@ class OrderServiceTest {
         when(bookRepository.findByIdForUpdate(BOOK_ID))
                 .thenReturn(Optional.of(book));
 
+        when(paymentStrategy.processPayment(any(BigDecimal.class)))
+                .thenReturn(new PaymentResult(true, "SIM-TEST-123"));
+
         mockOrderSave();
 
         var response = orderService.checkout(USER_ID, KEY);
@@ -119,6 +128,29 @@ class OrderServiceTest {
         assertThat(cart.isEmpty()).isTrue();
 
         verify(orderRepository).saveAndFlush(any(Order.class));
+    }
+
+    @Test
+    void shouldRejectCheckoutWhenPaymentFails() {
+
+        cart.addItem(book, 2);
+
+        mockNewCheckout();
+
+        when(cartRepository.findByUserId(USER_ID))
+                .thenReturn(Optional.of(cart));
+
+        when(bookRepository.findByIdForUpdate(BOOK_ID))
+                .thenReturn(Optional.of(book));
+
+        when(paymentStrategy.processPayment(any(BigDecimal.class)))
+                .thenReturn(new PaymentResult(false, null));
+
+        assertThatThrownBy(() ->
+                orderService.checkout(USER_ID, KEY))
+                .isInstanceOf(PaymentFailedException.class);
+
+        verify(orderRepository, never()).saveAndFlush(any(Order.class));
     }
 
     @Test
@@ -288,6 +320,9 @@ class OrderServiceTest {
 
         when(bookRepository.findByIdForUpdate(2L))
                 .thenReturn(Optional.of(secondBook));
+
+        when(paymentStrategy.processPayment(any(BigDecimal.class)))
+                .thenReturn(new PaymentResult(true, "SIM-TEST-123"));
 
         mockOrderSave();
 

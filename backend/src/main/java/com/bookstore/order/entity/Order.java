@@ -59,6 +59,9 @@ public class Order {
             updatable = false)
     private Instant createdAt;
 
+    @Column(name = "payment_reference", length = 100)
+    private String paymentReference;
+
     @OneToMany(
             mappedBy = "order",
             cascade = CascadeType.ALL
@@ -187,5 +190,30 @@ public class Order {
      */
     public List<OrderItem> getItems() {
         return List.copyOf(items);
+    }
+
+    /*
+     * Returns payment reference
+     */
+    public String getPaymentReference() {
+        return paymentReference;
+    }
+
+    /**
+     * Records the successful payment reference for this order.
+     */
+    public void recordPayment(String reference) {
+
+        if (reference == null || reference.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Payment reference must not be blank");
+        }
+
+        if (paymentReference != null) {
+            throw new IllegalStateException(
+                    "Payment has already been recorded");
+        }
+
+        this.paymentReference = reference;
     }
 }

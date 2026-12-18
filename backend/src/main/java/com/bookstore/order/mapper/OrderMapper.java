@@ -31,7 +31,8 @@ public final class OrderMapper {
                         .map(OrderMapper::toItemResponse)
                         .toList(),
                 order.getTotalAmount(),
-                order.getCreatedAt());
+                order.getCreatedAt(),
+                order.getPaymentReference());
     }
 
     private static OrderItemResponse toItemResponse(

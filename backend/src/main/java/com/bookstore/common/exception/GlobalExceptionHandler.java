@@ -7,6 +7,7 @@ import com.bookstore.identity.exception.DuplicateEmailException;
 import com.bookstore.identity.exception.InvalidCredentialsException;
 import com.bookstore.order.exception.EmptyCartException;
 import com.bookstore.order.exception.OrderNotFoundException;
+import com.bookstore.payment.exception.PaymentFailedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -299,6 +300,20 @@ public class GlobalExceptionHandler {
         );
 
         problem.setTitle("Internal Server Error");
+
+        return problem;
+    }
+
+    @ExceptionHandler(PaymentFailedException.class)
+    public ProblemDetail handlePaymentFailed(
+            PaymentFailedException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+
+        problem.setTitle("Payment Failed");
 
         return problem;
     }

@@ -20,6 +20,7 @@ public record OrderResponse(
         OrderStatus status,
         List<OrderItemResponse> items,
         BigDecimal totalAmount,
-        Instant createdAt
+        Instant createdAt,
+        String paymentReference
 ) {
 }

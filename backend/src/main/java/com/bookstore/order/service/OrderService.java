@@ -18,12 +18,16 @@ import com.bookstore.order.exception.EmptyCartException;
 import com.bookstore.order.exception.OrderNotFoundException;
 import com.bookstore.order.mapper.OrderMapper;
 import com.bookstore.order.repository.OrderRepository;
+import com.bookstore.payment.exception.PaymentFailedException;
+import com.bookstore.payment.model.PaymentResult;
+import com.bookstore.payment.strategy.PaymentStrategy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +46,7 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
+    private final PaymentStrategy paymentStrategy;
 
     private static final Logger log =
             LoggerFactory.getLogger(OrderService.class);
@@ -59,12 +64,14 @@ public class OrderService {
             OrderRepository orderRepository,
             CartRepository cartRepository,
             BookRepository bookRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            PaymentStrategy paymentStrategy) {
 
         this.orderRepository = orderRepository;
         this.cartRepository = cartRepository;
         this.bookRepository = bookRepository;
         this.userRepository = userRepository;
+        this.paymentStrategy = paymentStrategy;
     }
 
     /**
@@ -111,6 +118,17 @@ public class OrderService {
 
         Order order = Order.fromCart(
                 user, cart, lockedBooks, idempotencyKey);
+
+        String paymentReference =
+                processPayment(order.getTotalAmount());
+
+        order.recordPayment(paymentReference);
+
+        log.debug(
+                "Simulated payment successful: userId={}, reference={}",
+                userId,
+                paymentReference
+        );
 
         deductStock(cart, lockedBooks);
 
@@ -281,5 +299,20 @@ public class OrderService {
                             + MAX_IDEMPOTENCY_KEY_LENGTH
                             + " characters");
         }
+    }
+
+    private String processPayment(BigDecimal amount) {
+
+        PaymentResult result =
+                paymentStrategy.processPayment(amount);
+
+        if (!result.successful()
+                || result.reference() == null
+                || result.reference().isBlank()) {
+
+            throw new PaymentFailedException();
+        }
+
+        return result.reference();
     }
 }
