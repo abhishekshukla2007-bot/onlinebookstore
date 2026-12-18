@@ -10,6 +10,7 @@ import com.bookstore.identity.exception.DuplicateEmailException;
 import com.bookstore.identity.exception.InvalidCredentialsException;
 import com.bookstore.identity.repository.UserRepository;
 import com.bookstore.security.JwtService;
+import org.hibernate.exception.ConstraintViolationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -18,10 +19,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.sql.SQLException;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -200,12 +204,12 @@ class AuthServiceTest {
     }
 
     @Test
-    void shouldHandleDuplicateEmailAtDatabaseLevel() {
-
+    void shouldThrowDuplicateEmailExceptionWhenEmailConstraintIsViolated() {
         RegisterRequest request = new RegisterRequest(
                 "Test User",
-                "user@example.com",
-                "Password123");
+                "test@example.com",
+                "Password123"
+        );
 
         when(userRepository.existsByEmail(request.email()))
                 .thenReturn(false);
@@ -213,13 +217,90 @@ class AuthServiceTest {
         when(passwordEncoder.encode(request.password()))
                 .thenReturn("encoded-password");
 
+        ConstraintViolationException constraintViolation =
+                new ConstraintViolationException(
+                        "Duplicate email",
+                        new SQLException("Unique violation", "23505"),
+                        "PUBLIC.UK_USERS_EMAIL INDEX PUBLIC.UK_USERS_EMAIL_INDEX_4"
+                );
+
         when(userRepository.saveAndFlush(any(User.class)))
                 .thenThrow(new DataIntegrityViolationException(
-                        "Duplicate email"));
+                        "Integrity violation",
+                        constraintViolation
+                ));
 
-        assertThatThrownBy(() -> authService.register(request))
-                .isInstanceOf(DuplicateEmailException.class);
+        assertThrows(
+                DuplicateEmailException.class,
+                () -> authService.register(request)
+        );
+    }
 
-        verify(userRepository).saveAndFlush(any(User.class));
+    @Test
+    void shouldPropagateUnrelatedIntegrityViolation() {
+        RegisterRequest request = new RegisterRequest(
+                "Test User",
+                "test@example.com",
+                "Password123"
+        );
+
+        when(userRepository.existsByEmail(request.email()))
+                .thenReturn(false);
+
+        when(passwordEncoder.encode(request.password()))
+                .thenReturn("encoded-password");
+
+        ConstraintViolationException constraintViolation =
+                new ConstraintViolationException(
+                        "Primary key violation",
+                        new SQLException("Unique violation", "23505"),
+                        "PRIMARY_KEY_4"
+                );
+
+        DataIntegrityViolationException databaseException =
+                new DataIntegrityViolationException(
+                        "Integrity violation",
+                        constraintViolation
+                );
+
+        when(userRepository.saveAndFlush(any(User.class)))
+                .thenThrow(databaseException);
+
+        DataIntegrityViolationException actualException =
+                assertThrows(
+                        DataIntegrityViolationException.class,
+                        () -> authService.register(request)
+                );
+
+        assertSame(databaseException, actualException);
+    }
+
+    @Test
+    void shouldPropagateGenericIntegrityViolation() {
+        RegisterRequest request = new RegisterRequest(
+                "Test User",
+                "test@example.com",
+                "Password123"
+        );
+
+        when(userRepository.existsByEmail(request.email()))
+                .thenReturn(false);
+
+        when(passwordEncoder.encode(request.password()))
+                .thenReturn("encoded-password");
+
+        DataIntegrityViolationException databaseException =
+                new DataIntegrityViolationException("Database failure");
+
+        when(userRepository.saveAndFlush(any(User.class)))
+                .thenThrow(databaseException);
+
+        assertSame(
+                databaseException,
+                assertThrows(
+                        DataIntegrityViolationException.class,
+                        () -> authService.register(request)
+                )
+        );
     }
 }

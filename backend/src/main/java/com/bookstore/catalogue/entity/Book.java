@@ -67,7 +67,7 @@ public class Book {
     private Long id;
     @Column(nullable = false, unique = true, length = 13)
     private String isbn;
-    @Column(nullable = false, unique = true, length = 13)
+    @Column(nullable = false, length = 255)
     private String title;
     @Column(nullable = false, length = 255)
     private String author;
