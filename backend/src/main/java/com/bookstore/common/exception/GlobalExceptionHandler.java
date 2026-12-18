@@ -283,9 +283,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handle DataIntegrityViolation
-     * @param exception
-     * @return
+     * Reports an unexpected database integrity violation without exposing
+     * database details to the client.
+     *
+     * @param exception database integrity failure to log
+     * @return a problem response with HTTP 500 status
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(
@@ -304,6 +306,12 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /**
+     * Reports that the checkout payment could not be completed.
+     *
+     * @param exception the payment failure
+     * @return a problem response with HTTP 409 status
+     */
     @ExceptionHandler(PaymentFailedException.class)
     public ProblemDetail handlePaymentFailed(
             PaymentFailedException exception) {

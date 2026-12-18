@@ -29,6 +29,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * Exercises payment outcomes during checkout, including persistence,
+ * rollback, idempotent replay, and retry after failure.
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -315,5 +319,5 @@ class PaymentCheckoutIntegrationTest {
         verify(paymentStrategy, times(2))
                 .processPayment(any(BigDecimal.class));
     }
-    
+
 }

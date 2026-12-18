@@ -7,11 +7,16 @@ import java.math.BigDecimal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * Tests simulated payment outcomes for valid, invalid, and zero amounts,
+ * including uniqueness of generated references.
+ */
 class SimulatedPaymentStrategyTest {
 
     private final PaymentStrategy paymentStrategy =
             new SimulatedPaymentStrategy();
 
+    /** Verifies that a positive amount produces a simulated reference. */
     @Test
     void shouldProcessValidPaymentSuccessfully() {
 
@@ -22,6 +27,7 @@ class SimulatedPaymentStrategyTest {
         assertThat(result.reference()).startsWith("SIM-");
     }
 
+    /** Verifies that a negative amount is rejected without a reference. */
     @Test
     void shouldRejectNegativePaymentAmount() {
 
@@ -32,6 +38,7 @@ class SimulatedPaymentStrategyTest {
         assertThat(result.reference()).isNull();
     }
 
+    /** Verifies that a missing amount is rejected without a reference. */
     @Test
     void shouldRejectNullPaymentAmount() {
 
@@ -42,6 +49,7 @@ class SimulatedPaymentStrategyTest {
         assertThat(result.reference()).isNull();
     }
 
+    /** Verifies that zero-value orders can be processed. */
     @Test
     void shouldAcceptZeroAmountForFreeOrders() {
 
@@ -52,6 +60,7 @@ class SimulatedPaymentStrategyTest {
         assertThat(result.reference()).startsWith("SIM-");
     }
 
+    /** Verifies that successive payments receive distinct references. */
     @Test
     void shouldGenerateUniquePaymentReferences() {
 

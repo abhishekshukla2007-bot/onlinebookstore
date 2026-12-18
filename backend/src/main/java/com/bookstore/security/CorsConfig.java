@@ -18,6 +18,12 @@ import java.util.List;
 @EnableConfigurationProperties(CorsProperties.class)
 public class CorsConfig {
 
+    /**
+     * Creates the API's CORS configuration.
+     */
+    public CorsConfig() {
+    }
+
     private static final String IDEMPOTENCY_KEY_HEADER =
             "Idempotency-Key";
 

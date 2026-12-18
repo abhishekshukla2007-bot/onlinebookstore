@@ -193,8 +193,10 @@ public class Order {
         return List.copyOf(items);
     }
 
-    /*
-     * Returns payment reference
+    /**
+     * Returns the reference recorded for the order's payment.
+     *
+     * @return payment reference, or {@code null} if none was recorded
      */
     public String getPaymentReference() {
         return paymentReference;
@@ -202,6 +204,10 @@ public class Order {
 
     /**
      * Records the successful payment reference for this order.
+     *
+     * @param reference nonblank reference returned by the payment strategy
+     * @throws IllegalArgumentException if the reference is null or blank
+     * @throws IllegalStateException if payment was already recorded
      */
     public void recordPayment(String reference) {
 
