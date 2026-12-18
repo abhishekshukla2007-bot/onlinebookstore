@@ -39,9 +39,6 @@ dependencies {
     // Observability
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
-    //Documentation
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
-
     // Database drivers
     runtimeOnly 'com.h2database:h2'
 

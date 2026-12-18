@@ -16,7 +16,6 @@ The application supports book browsing, user registration, authentication, shopp
 - User-specific order history and order details.
 - Centralized exception handling and request validation.
 - Environment-specific configuration and externalized secrets.
-- OpenAPI documentation.
 - Automated unit, integration, concurrency and rollback tests.
 
 ## 2. Technology Stack
@@ -37,7 +36,6 @@ The application supports book browsing, user registration, authentication, shopp
 | Mockito | Unit testing |
 | MockMvc | REST API integration testing |
 | JaCoCo | Code coverage and quality enforcement |
-| Springdoc OpenAPI | API documentation |
 | Spring Boot Actuator | Application health monitoring |
 
 ## 3. Getting Started
@@ -137,7 +135,7 @@ The application follows a modular monolith architecture, organized around busine
 
 ```mermaid
 flowchart TD
-    Client["REST Client / Swagger UI"]
+    Client["REST Client"]
     Security["Spring Security Filter Chain"]
     Auth["Identity Module"]
     Catalogue["Catalogue Module"]
@@ -525,7 +523,6 @@ The project includes automated tests across multiple application layers.
 | Security tests | JWT validation, authorization and CORS |
 | Concurrency tests | Concurrent cart operations and checkout |
 | Rollback tests | Transactional failure recovery |
-| OpenAPI tests | API documentation and security configuration |
 
 The development approach includes incremental implementation, automated regression testing and test-driven practices for selected features and failure scenarios.
 
@@ -579,26 +576,16 @@ The generated JaCoCo report provides the actual coverage achieved by the current
 | SPRING_PROFILES_ACTIVE | Active application profile |
 | JWT_SECRET | Mandatory JWT signing secret |
 | CORS_ALLOWED_ORIGINS | Optional approved browser origins |
-| API_DOCS_ENABLED | Optional production API documentation flag |
 
 Database credentials are required when using the production profile.
 
 An `.env.example` file documents the expected variables. Spring Boot does not automatically load this file; variables must be supplied through the execution environment.
 
-## 13. OpenAPI Documentation
-
-OpenAPI documentation is configured using Springdoc.
-
-When enabled, the intended endpoints are:
-
-```text
-http://localhost:8080/v3/api-docs
-http://localhost:8080/swagger-ui/index.html
 ```
 
 Documentation access is disabled by default and can be enabled through environment-specific configuration.
 
-OpenAPI integration tests are included. Manual Swagger UI verification remains outstanding; the REST APIs can also be exercised directly using curl or Postman.
+The REST APIs can be exercised directly using curl or Postman.
 
 ## 14. Design Decisions
 
@@ -627,7 +614,6 @@ Design patterns are applied where they solve concrete problems rather than intro
 - The application uses a single currency.
 - Local H2 data is not retained across application restarts.
 - Docker-based deployment is deferred.
-- Manual Swagger UI verification remains outstanding.
 - Production concerns such as rate limiting, distributed monitoring, secret rotation and deployment infrastructure are outside the current implementation scope.
 
 ## 16. Development Workflow
