@@ -15,7 +15,6 @@ import com.bookstore.catalogue.repository.BookRepository;
 import com.bookstore.identity.entity.User;
 import com.bookstore.identity.exception.InvalidCredentialsException;
 import com.bookstore.identity.repository.UserRepository;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

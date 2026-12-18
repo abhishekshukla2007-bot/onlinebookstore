@@ -5,19 +5,25 @@ import com.bookstore.catalogue.dto.BookResponse;
 import com.bookstore.catalogue.service.BookService;
 import com.bookstore.common.dto.PageResponse;
 import com.bookstore.common.exception.InvalidRequestException;
-
-import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
-
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Set;
 
-import static com.bookstore.common.constant.PaginationConstants.*;
+import static com.bookstore.common.constant.PaginationConstants.DEFAULT_PAGE_NUMBER;
+import static com.bookstore.common.constant.PaginationConstants.DEFAULT_PAGE_SIZE;
+import static com.bookstore.common.constant.PaginationConstants.MAX_PAGE_SIZE;
+import static com.bookstore.common.constant.PaginationConstants.MIN_PAGE_NUMBER;
+import static com.bookstore.common.constant.PaginationConstants.MIN_PAGE_SIZE;
 
 /**
  * Provides public, paginated access to the bookstore catalogue.

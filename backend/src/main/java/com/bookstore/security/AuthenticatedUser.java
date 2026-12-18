@@ -1,7 +1,6 @@
 package com.bookstore.security;
 
 import com.bookstore.identity.exception.InvalidCredentialsException;
-
 import org.springframework.security.oauth2.jwt.Jwt;
 
 /**

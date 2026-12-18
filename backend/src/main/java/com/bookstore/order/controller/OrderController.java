@@ -4,13 +4,11 @@ import com.bookstore.common.dto.PageResponse;
 import com.bookstore.order.dto.OrderResponse;
 import com.bookstore.order.service.OrderService;
 import com.bookstore.security.AuthenticatedUser;
-
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -27,7 +25,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
 
-import static com.bookstore.common.constant.PaginationConstants.*;
+import static com.bookstore.common.constant.PaginationConstants.DEFAULT_PAGE_NUMBER;
+import static com.bookstore.common.constant.PaginationConstants.DEFAULT_PAGE_SIZE;
+import static com.bookstore.common.constant.PaginationConstants.MAX_PAGE_SIZE;
+import static com.bookstore.common.constant.PaginationConstants.MIN_PAGE_NUMBER;
+import static com.bookstore.common.constant.PaginationConstants.MIN_PAGE_SIZE;
 
 /**
  * HTTP endpoints for checking out a cart and viewing a customer's orders.

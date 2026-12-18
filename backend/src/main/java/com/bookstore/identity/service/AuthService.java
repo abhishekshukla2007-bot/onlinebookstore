@@ -1,12 +1,18 @@
 package com.bookstore.identity.service;
 
 import com.bookstore.common.exception.InvalidRequestException;
-import com.bookstore.identity.dto.*;
+import com.bookstore.identity.dto.LoginRequest;
+import com.bookstore.identity.dto.LoginResponse;
+import com.bookstore.identity.dto.RegisterRequest;
+import com.bookstore.identity.dto.RegisterResponse;
 import com.bookstore.identity.entity.User;
-import com.bookstore.identity.exception.*;
+import com.bookstore.identity.exception.DuplicateEmailException;
+import com.bookstore.identity.exception.InvalidCredentialsException;
 import com.bookstore.identity.repository.UserRepository;
 import com.bookstore.security.JwtService;
-
+import org.hibernate.exception.ConstraintViolationException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,10 +28,14 @@ import java.util.Locale;
 public class AuthService {
 
     private static final int MAX_BCRYPT_PASSWORD_BYTES = 72;
+    private static final String EMAIL_UNIQUE_CONSTRAINT = "UK_USERS_EMAIL";
+    private static final String UNIQUE_VIOLATION_SQL_STATE = "23505";
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private static final Logger log =
+            LoggerFactory.getLogger(AuthService.class);
 
     /**
      * Creates the service with account persistence, password hashing, and
@@ -76,10 +86,15 @@ public class AuthService {
         try {
             savedUser = userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException exception) {
-            // Protect against concurrent duplicate registrations.
-            throw new DuplicateEmailException();
-        }
+            if (isDuplicateEmailViolation(exception)) {
+                log.debug("Registration rejected: duplicate email");
+                throw new DuplicateEmailException();
+            }
 
+            throw exception;
+        }
+        log.info("User registration persisted: userId={}",
+                savedUser.getId());
         return new RegisterResponse(
                 savedUser.getId(),
                 savedUser.getName(),
@@ -115,7 +130,7 @@ public class AuthService {
         }
 
         String token = jwtService.generateToken(user);
-
+        log.debug("User authenticated: userId={}", user.getId());
         return new LoginResponse(
                 token,
                 "Bearer",
@@ -146,5 +161,43 @@ public class AuthService {
             throw new InvalidRequestException(
                     "Password must not exceed 72 UTF-8 bytes");
         }
+    }
+
+    /**
+     * Protect against duplicate Email Violation
+     * @param exception
+     * @return
+     */
+    private boolean isDuplicateEmailViolation(
+            DataIntegrityViolationException exception) {
+
+        Throwable cause = exception.getCause();
+
+        while (cause != null) {
+            if (cause instanceof ConstraintViolationException violation) {
+
+                String constraintName = violation.getConstraintName();
+
+                if (constraintName == null
+                        || !UNIQUE_VIOLATION_SQL_STATE.equals(
+                        violation.getSQLState())) {
+                    return false;
+                }
+
+                String normalizedName = constraintName
+                        .toUpperCase(Locale.ROOT);
+
+                String actualConstraint = normalizedName
+                        .split("\\s+", 2)[0];
+
+                return actualConstraint.equals(EMAIL_UNIQUE_CONSTRAINT)
+                        || actualConstraint.equals(
+                        "PUBLIC." + EMAIL_UNIQUE_CONSTRAINT);
+            }
+
+            cause = cause.getCause();
+        }
+
+        return false;
     }
 }

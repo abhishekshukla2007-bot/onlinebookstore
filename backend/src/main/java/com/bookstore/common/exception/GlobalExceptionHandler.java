@@ -7,6 +7,9 @@ import com.bookstore.identity.exception.DuplicateEmailException;
 import com.bookstore.identity.exception.InvalidCredentialsException;
 import com.bookstore.order.exception.EmptyCartException;
 import com.bookstore.order.exception.OrderNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -23,6 +26,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
     /**
      * Creates the exception advice used by the application.
      */
@@ -272,6 +277,28 @@ public class GlobalExceptionHandler {
                         + exception.getHeaderName());
 
         problem.setTitle("Missing Request Header");
+
+        return problem;
+    }
+
+    /**
+     * Handle DataIntegrityViolation
+     * @param exception
+     * @return
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail handleDataIntegrityViolation(
+            DataIntegrityViolationException exception) {
+
+        log.error("Unexpected database integrity violation: exceptionType={}",
+                exception.getClass().getSimpleName());
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected database error occurred"
+        );
+
+        problem.setTitle("Internal Server Error");
 
         return problem;
     }

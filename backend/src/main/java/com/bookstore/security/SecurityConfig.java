@@ -4,6 +4,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -12,8 +13,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
-import org.springframework.security.config.Customizer;
-import org.springframework.beans.factory.annotation.Value;
 
 /**
  * Configures stateless bearer-token security and public API routes.
@@ -38,9 +37,7 @@ public class SecurityConfig {
      */
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            @Value("${springdoc.api-docs.enabled:false}")
-            boolean apiDocsEnabled) throws Exception {
+            HttpSecurity http) throws Exception {
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
@@ -58,25 +55,12 @@ public class SecurityConfig {
                                         HttpStatus.UNAUTHORIZED))).oauth2ResourceServer(oauth2 ->
                         oauth2.jwt(Customizer.withDefaults()))
                 .authorizeHttpRequests(auth -> {
-
-                    if (apiDocsEnabled) {
-                        auth.requestMatchers(
-                                HttpMethod.GET,
-                                "/swagger-ui.html",
-                                "/swagger-ui/**",
-                                "/v3/api-docs",
-                                "/v3/api-docs/**",
-                                "/v3/api-docs.yaml"
-                        ).permitAll();
-                    }
-
                     auth.requestMatchers(
                                     HttpMethod.GET,
                                     "/api/v1/books",
                                     "/api/v1/books/*",
                                     "/actuator/health")
                             .permitAll()
-
                             .requestMatchers(
                                     HttpMethod.POST,
                                     "/api/v1/auth/register",
