@@ -1,6 +1,8 @@
 package com.bookstore.identity.dto;
 
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * Account details supplied when creating a bookstore customer account.

@@ -8,9 +8,7 @@ import com.bookstore.identity.entity.User;
 import com.bookstore.identity.repository.UserRepository;
 import com.bookstore.order.repository.OrderRepository;
 import com.bookstore.security.JwtService;
-
 import com.jayway.jsonpath.JsonPath;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

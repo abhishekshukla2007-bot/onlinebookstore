@@ -4,7 +4,6 @@ import com.bookstore.cart.entity.Cart;
 import com.bookstore.catalogue.entity.Book;
 import com.bookstore.identity.entity.User;
 import com.bookstore.order.exception.EmptyCartException;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

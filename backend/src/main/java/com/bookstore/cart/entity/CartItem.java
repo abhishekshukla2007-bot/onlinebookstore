@@ -2,7 +2,6 @@ package com.bookstore.cart.entity;
 
 import com.bookstore.catalogue.entity.Book;
 import com.bookstore.catalogue.exception.InsufficientStockException;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

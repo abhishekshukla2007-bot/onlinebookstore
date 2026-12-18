@@ -1,7 +1,6 @@
 package com.bookstore.order.entity;
 
 import com.bookstore.catalogue.entity.Book;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

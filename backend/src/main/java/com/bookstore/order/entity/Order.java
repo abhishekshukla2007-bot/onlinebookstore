@@ -5,7 +5,6 @@ import com.bookstore.cart.entity.CartItem;
 import com.bookstore.catalogue.entity.Book;
 import com.bookstore.identity.entity.User;
 import com.bookstore.order.exception.EmptyCartException;
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

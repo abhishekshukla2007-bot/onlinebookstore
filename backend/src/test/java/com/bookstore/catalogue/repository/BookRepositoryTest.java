@@ -1,7 +1,6 @@
 package com.bookstore.catalogue.repository;
 
 import com.bookstore.catalogue.entity.Book;
-
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

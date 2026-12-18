@@ -2,9 +2,8 @@ package com.bookstore.service;
 
 import com.bookstore.catalogue.dto.BookResponse;
 import com.bookstore.catalogue.entity.Book;
-import com.bookstore.catalogue.repository.BookRepository;
 import com.bookstore.catalogue.exception.BookNotFoundException;
-
+import com.bookstore.catalogue.repository.BookRepository;
 import com.bookstore.catalogue.service.BookService;
 import com.bookstore.common.dto.PageResponse;
 import org.junit.jupiter.api.Test;
@@ -12,16 +11,20 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.when;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for catalogue retrieval, missing-book handling, and pagination.

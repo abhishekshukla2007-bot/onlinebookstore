@@ -7,7 +7,6 @@ import com.bookstore.catalogue.entity.Book;
 import com.bookstore.catalogue.repository.BookRepository;
 import com.bookstore.identity.entity.User;
 import com.bookstore.identity.repository.UserRepository;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

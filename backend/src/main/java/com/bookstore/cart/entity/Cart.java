@@ -4,7 +4,6 @@ import com.bookstore.cart.exception.CartItemNotFoundException;
 import com.bookstore.catalogue.entity.Book;
 import com.bookstore.common.exception.InvalidRequestException;
 import com.bookstore.identity.entity.User;
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

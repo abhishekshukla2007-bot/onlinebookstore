@@ -5,7 +5,6 @@ import com.bookstore.catalogue.entity.Book;
 import com.bookstore.catalogue.exception.InsufficientStockException;
 import com.bookstore.common.exception.InvalidRequestException;
 import com.bookstore.identity.entity.User;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
