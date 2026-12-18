@@ -31,7 +31,6 @@ The application supports book browsing, user registration, authentication, shopp
 | JWT (HS256) | Stateless authentication |
 | BCrypt | Password hashing |
 | H2 | Local development and testing |
-| MySQL | Configured alternative database |
 | Flyway | Database schema migrations |
 | Gradle | Build and dependency management |
 | JUnit 5 | Automated testing |
@@ -145,7 +144,7 @@ flowchart TD
     Cart["Shopping Cart Module"]
     Order["Order Management Module"]
     Persistence["Spring Data JPA / Hibernate"]
-    DB[("H2 / MySQL")]
+    DB[("H2")]
     Flyway["Flyway Migrations"]
 
     Client --> Security
@@ -572,7 +571,6 @@ The generated JaCoCo report provides the actual coverage achieved by the current
 |---|---|---|
 | local | H2 in-memory | Development and demonstration |
 | test | H2 in-memory | Automated testing |
-| prod | MySQL | Production-oriented configuration |
 
 ### Environment Variables
 
@@ -580,9 +578,6 @@ The generated JaCoCo report provides the actual coverage achieved by the current
 |---|---|
 | SPRING_PROFILES_ACTIVE | Active application profile |
 | JWT_SECRET | Mandatory JWT signing secret |
-| DB_URL | MySQL JDBC connection URL |
-| DB_USERNAME | MySQL username |
-| DB_PASSWORD | MySQL password |
 | CORS_ALLOWED_ORIGINS | Optional approved browser origins |
 | API_DOCS_ENABLED | Optional production API documentation flag |
 
@@ -631,7 +626,6 @@ Design patterns are applied where they solve concrete problems rather than intro
 - Inventory is deducted during checkout rather than reserved when books are added to a cart.
 - The application uses a single currency.
 - Local H2 data is not retained across application restarts.
-- MySQL configuration is provided, but MySQL-specific integration and concurrency verification have not been completed.
 - Docker-based deployment is deferred.
 - Manual Swagger UI verification remains outstanding.
 - Production concerns such as rate limiting, distributed monitoring, secret rotation and deployment infrastructure are outside the current implementation scope.
