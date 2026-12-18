@@ -6,10 +6,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -37,6 +46,9 @@ class AuthIntegrationTest {
 
     @Autowired
     private JwtDecoder jwtDecoder;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     /** Verifies registration persists only a password hash and omits secrets. */
     @Test
@@ -182,5 +194,77 @@ class AuthIntegrationTest {
                   "password": "Password123"
                 }
                 """.formatted(email);
+    }
+
+    @Test
+    void shouldPreventConcurrentRegistrationWithSameEmail()
+            throws Exception {
+
+        String email = "concurrent-" + UUID.randomUUID()
+                + "@example.com";
+
+        String requestBody = """
+            {
+                "name": "Concurrent User",
+                "email": "%s",
+                "password": "Password123"
+            }
+            """.formatted(email);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        CountDownLatch readyLatch = new CountDownLatch(2);
+        CountDownLatch startLatch = new CountDownLatch(1);
+
+        Callable<Integer> registrationTask = () -> {
+
+            readyLatch.countDown();
+
+            if (!startLatch.await(10, TimeUnit.SECONDS)) {
+                throw new IllegalStateException(
+                        "Registration start signal timed out");
+            }
+
+            return mockMvc.perform(
+                            post("/api/v1/auth/register")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(requestBody))
+                    .andReturn()
+                    .getResponse()
+                    .getStatus();
+        };
+
+        try {
+            Future<Integer> firstRequest =
+                    executor.submit(registrationTask);
+
+            Future<Integer> secondRequest =
+                    executor.submit(registrationTask);
+
+            assertThat(readyLatch.await(10, TimeUnit.SECONDS))
+                    .isTrue();
+
+            startLatch.countDown();
+
+            int firstStatus =
+                    firstRequest.get(15, TimeUnit.SECONDS);
+
+            int secondStatus =
+                    secondRequest.get(15, TimeUnit.SECONDS);
+
+            assertThat(new Integer[]{firstStatus, secondStatus})
+                    .containsExactlyInAnyOrder(201, 409);
+
+            Integer userCount = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM users WHERE email = ?",
+                    Integer.class,
+                    email
+            );
+
+            assertThat(userCount).isEqualTo(1);
+
+        } finally {
+            executor.shutdownNow();
+        }
     }
 }
