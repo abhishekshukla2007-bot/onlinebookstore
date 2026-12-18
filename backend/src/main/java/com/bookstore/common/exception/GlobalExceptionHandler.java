@@ -7,6 +7,7 @@ import com.bookstore.identity.exception.DuplicateEmailException;
 import com.bookstore.identity.exception.InvalidCredentialsException;
 import com.bookstore.order.exception.EmptyCartException;
 import com.bookstore.order.exception.OrderNotFoundException;
+import com.bookstore.payment.exception.PaymentFailedException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -282,9 +283,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Handle DataIntegrityViolation
-     * @param exception
-     * @return
+     * Reports an unexpected database integrity violation without exposing
+     * database details to the client.
+     *
+     * @param exception database integrity failure to log
+     * @return a problem response with HTTP 500 status
      */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(
@@ -299,6 +302,26 @@ public class GlobalExceptionHandler {
         );
 
         problem.setTitle("Internal Server Error");
+
+        return problem;
+    }
+
+    /**
+     * Reports that the checkout payment could not be completed.
+     *
+     * @param exception the payment failure
+     * @return a problem response with HTTP 409 status
+     */
+    @ExceptionHandler(PaymentFailedException.class)
+    public ProblemDetail handlePaymentFailed(
+            PaymentFailedException exception) {
+
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                HttpStatus.CONFLICT,
+                exception.getMessage()
+        );
+
+        problem.setTitle("Payment Failed");
 
         return problem;
     }

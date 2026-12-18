@@ -14,12 +14,15 @@ import java.util.List;
  * @param items immutable snapshot of the books and quantities purchased
  * @param totalAmount total charged for all items
  * @param createdAt time the order was created
+ * @param paymentReference recorded payment reference, or {@code null} when
+ *        none was recorded
  */
 public record OrderResponse(
         Long orderId,
         OrderStatus status,
         List<OrderItemResponse> items,
         BigDecimal totalAmount,
-        Instant createdAt
+        Instant createdAt,
+        String paymentReference
 ) {
 }

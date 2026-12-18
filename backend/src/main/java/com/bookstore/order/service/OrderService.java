@@ -18,12 +18,16 @@ import com.bookstore.order.exception.EmptyCartException;
 import com.bookstore.order.exception.OrderNotFoundException;
 import com.bookstore.order.mapper.OrderMapper;
 import com.bookstore.order.repository.OrderRepository;
+import com.bookstore.payment.exception.PaymentFailedException;
+import com.bookstore.payment.model.PaymentResult;
+import com.bookstore.payment.strategy.PaymentStrategy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +46,7 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
+    private final PaymentStrategy paymentStrategy;
 
     private static final Logger log =
             LoggerFactory.getLogger(OrderService.class);
@@ -54,17 +59,20 @@ public class OrderService {
      * @param cartRepository customer cart lookup
      * @param bookRepository catalogue lookup and inventory locking
      * @param userRepository customer lookup and checkout locking
+     * @param paymentStrategy payment processing for new orders
      */
     public OrderService(
             OrderRepository orderRepository,
             CartRepository cartRepository,
             BookRepository bookRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            PaymentStrategy paymentStrategy) {
 
         this.orderRepository = orderRepository;
         this.cartRepository = cartRepository;
         this.bookRepository = bookRepository;
         this.userRepository = userRepository;
+        this.paymentStrategy = paymentStrategy;
     }
 
     /**
@@ -81,6 +89,8 @@ public class OrderService {
      * @throws BookNotFoundException if a cart book no longer exists
      * @throws InsufficientStockException if any requested quantity is
      *         unavailable
+     * @throws PaymentFailedException if payment is unsuccessful or its
+     *         reference is missing or blank
      */
     @Transactional
     public OrderResponse checkout(
@@ -111,6 +121,17 @@ public class OrderService {
 
         Order order = Order.fromCart(
                 user, cart, lockedBooks, idempotencyKey);
+
+        String paymentReference =
+                processPayment(order.getTotalAmount());
+
+        order.recordPayment(paymentReference);
+
+        log.debug(
+                "Simulated payment successful: userId={}, reference={}",
+                userId,
+                paymentReference
+        );
 
         deductStock(cart, lockedBooks);
 
@@ -187,7 +208,7 @@ public class OrderService {
                 .orElseThrow(EmptyCartException::new);
     }
 
-    /*
+    /**
      * Locks all books in the cart for update to serialize inventory mutations
      * for the same book, including requests handled by different application
      * instances.
@@ -220,7 +241,7 @@ public class OrderService {
         return lockedBooks;
     }
 
-    /*
+    /**
      * Validates that each cart item has sufficient stock in the locked books.
      *
      * @param cart customer cart containing items to validate
@@ -245,7 +266,7 @@ public class OrderService {
         }
     }
 
-    /*
+    /**
      * Deducts the purchased quantity from each book's inventory.
      *
      * @param cart customer cart containing purchased items
@@ -281,5 +302,28 @@ public class OrderService {
                             + MAX_IDEMPOTENCY_KEY_LENGTH
                             + " characters");
         }
+    }
+
+    /**
+     * Processes the order total and requires a usable payment reference.
+     *
+     * @param amount order total to process
+     * @return nonblank payment reference
+     * @throws PaymentFailedException if processing fails or provides no
+     *         usable reference
+     */
+    private String processPayment(BigDecimal amount) {
+
+        PaymentResult result =
+                paymentStrategy.processPayment(amount);
+
+        if (!result.successful()
+                || result.reference() == null
+                || result.reference().isBlank()) {
+
+            throw new PaymentFailedException();
+        }
+
+        return result.reference();
     }
 }

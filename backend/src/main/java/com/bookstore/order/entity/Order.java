@@ -22,6 +22,7 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,9 @@ public class Order {
     @Column(name = "created_at", nullable = false,
             updatable = false)
     private Instant createdAt;
+
+    @Column(name = "payment_reference", length = 100)
+    private String paymentReference;
 
     @OneToMany(
             mappedBy = "order",
@@ -132,7 +136,7 @@ public class Order {
      */
     @PrePersist
     protected void onCreate() {
-        createdAt = Instant.now();
+        createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
     }
 
     /**
@@ -187,5 +191,36 @@ public class Order {
      */
     public List<OrderItem> getItems() {
         return List.copyOf(items);
+    }
+
+    /**
+     * Returns the reference recorded for the order's payment.
+     *
+     * @return payment reference, or {@code null} if none was recorded
+     */
+    public String getPaymentReference() {
+        return paymentReference;
+    }
+
+    /**
+     * Records the successful payment reference for this order.
+     *
+     * @param reference nonblank reference returned by the payment strategy
+     * @throws IllegalArgumentException if the reference is null or blank
+     * @throws IllegalStateException if payment was already recorded
+     */
+    public void recordPayment(String reference) {
+
+        if (reference == null || reference.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Payment reference must not be blank");
+        }
+
+        if (paymentReference != null) {
+            throw new IllegalStateException(
+                    "Payment has already been recorded");
+        }
+
+        this.paymentReference = reference;
     }
 }
