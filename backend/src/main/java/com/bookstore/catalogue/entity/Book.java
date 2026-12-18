@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 
 /**
  * Catalogue entity containing a book's identifying details, price, inventory,
@@ -93,7 +94,7 @@ public class Book {
      */
     @PrePersist
     protected void onCreate() {
-        Instant now = Instant.now();
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);;
         createdAt = now;
         updatedAt = now;
     }
@@ -104,7 +105,7 @@ public class Book {
      */
     @PreUpdate
     protected void onUpdate() {
-        updatedAt = Instant.now();
+        updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);;
     }
 
     /**
