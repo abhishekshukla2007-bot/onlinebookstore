@@ -39,3 +39,8 @@ app:
     secret: ${JWT_SECRET}
     issuer: onlinebookstore
     expiration-seconds: 3600
+
+logging:
+  level:
+    root: INFO
+    com.bookstore: INFO

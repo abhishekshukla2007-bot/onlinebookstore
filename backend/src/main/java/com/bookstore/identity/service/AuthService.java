@@ -19,6 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Implements account registration and credential-based authentication.
  */
@@ -32,6 +35,8 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private static final Logger log =
+            LoggerFactory.getLogger(AuthService.class);
 
     /**
      * Creates the service with account persistence, password hashing, and
@@ -83,12 +88,14 @@ public class AuthService {
             savedUser = userRepository.saveAndFlush(user);
         } catch (DataIntegrityViolationException exception) {
             if (isDuplicateEmailViolation(exception)) {
+                log.debug("Registration rejected: duplicate email");
                 throw new DuplicateEmailException();
             }
 
             throw exception;
         }
-
+        log.info("User registration persisted: userId={}",
+                savedUser.getId());
         return new RegisterResponse(
                 savedUser.getId(),
                 savedUser.getName(),
@@ -124,7 +131,7 @@ public class AuthService {
         }
 
         String token = jwtService.generateToken(user);
-
+        log.debug("User authenticated: userId={}", user.getId());
         return new LoginResponse(
                 token,
                 "Bearer",

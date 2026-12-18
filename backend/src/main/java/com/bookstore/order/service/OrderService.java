@@ -19,6 +19,8 @@ import com.bookstore.order.exception.OrderNotFoundException;
 import com.bookstore.order.mapper.OrderMapper;
 import com.bookstore.order.repository.OrderRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +43,9 @@ public class OrderService {
     private final CartRepository cartRepository;
     private final BookRepository bookRepository;
     private final UserRepository userRepository;
+
+    private static final Logger log =
+            LoggerFactory.getLogger(OrderService.class);
 
     /**
      * Creates the service with repositories required to coordinate order,
@@ -94,6 +99,8 @@ public class OrderService {
                         userId, idempotencyKey);
 
         if (existingOrder.isPresent()) {
+            log.debug("Idempotent checkout replay: userId={}, orderId={}",
+                    userId, existingOrder.get().getId());
             return OrderMapper.toResponse(existingOrder.get());
         }
         // Existing cart validation logic follows...
@@ -112,6 +119,8 @@ public class OrderService {
 
         cart.clear();
 
+        log.info("Checkout operations completed: orderId={}, userId={}",
+                savedOrder.getId(), userId);
         return OrderMapper.toResponse(savedOrder);
     }
 
@@ -230,6 +239,8 @@ public class OrderService {
             Book book = lockedBooks.get(bookId);
 
             if (!book.hasSufficientStock(item.getQuantity())) {
+                log.debug("Checkout rejected due to insufficient stock: "
+                        + "bookId={}", book.getId());
                 throw new InsufficientStockException(bookId);
             }
         }
