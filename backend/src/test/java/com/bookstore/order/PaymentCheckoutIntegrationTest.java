@@ -315,4 +315,5 @@ class PaymentCheckoutIntegrationTest {
         verify(paymentStrategy, times(2))
                 .processPayment(any(BigDecimal.class));
     }
+    
 }
